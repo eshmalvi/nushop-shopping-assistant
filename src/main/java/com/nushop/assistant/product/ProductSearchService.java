@@ -58,8 +58,8 @@ public class ProductSearchService {
 
     private boolean hasMaterial(String actual, String expected) {
         return actual != null && (actual.equalsIgnoreCase(expected)
-                || (expected.equals(COTTON) && actual.toLowerCase().matches(".*\\bcotton\\b.*"))
-                || (expected.equals(LINEN) && actual.toLowerCase().matches(".*\\blinen\\b.*")));
+                || (expected.equals(COTTON) && actual.toLowerCase().matches(COTTON_WORD_REGEX))
+                || (expected.equals(LINEN) && actual.toLowerCase().matches(LINEN_WORD_REGEX)));
     }
 
     private int preferenceScore(Variant variant, ProductQuery query) {

@@ -42,6 +42,22 @@ final class HelpConstants {
     static final String DELIVERY_STATUS_MESSAGE = "I cannot see your order status. General delivery timelines:\n\n";
     static final String UNKNOWN_MESSAGE = "I don't know from the available help articles. Please contact store support.";
 
+    static final String HELP_ARTICLE_RESOURCES = "classpath*:data/help_centre/*.md";
+    static final String FRONTMATTER_SEPARATOR_REGEX = "(?m)^---[ \t]*$";
+    static final String STATUS_KEY = "status";
+    static final String CURRENT_STATUS = "current";
+    static final String ARTICLE_ID_KEY = "article_id";
+    static final String TITLE_KEY = "title";
+    static final String URL_KEY = "url";
+    static final String VERSION_KEY = "version";
+    static final String METADATA_KEY_SEPARATOR = ":";
+    static final String SECTION_HEADING_PREFIX = "## ";
+    static final String URL_ANCHOR_SEPARATOR = "#";
+    static final String NON_ANCHOR_CHARACTER_REGEX = "[^a-z0-9 -]";
+    static final char ANCHOR_WORD_SEPARATOR = '-';
+    static final String BOLD_MARKER = "**";
+    static final String CITATION_FORMAT = "\nSource: %s | %s | version %s | %s";
+
     private HelpConstants() {
     }
 }

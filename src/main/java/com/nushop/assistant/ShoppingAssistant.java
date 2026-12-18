@@ -1,6 +1,7 @@
 package com.nushop.assistant;
 
 import static com.nushop.assistant.AssistantConstants.*;
+import static com.nushop.assistant.TextConstants.LINE_BREAK;
 
 import com.nushop.assistant.help.HelpService;
 import com.nushop.assistant.product.ProductQuery;
@@ -32,7 +33,7 @@ public class ShoppingAssistant {
             return UNREADABLE_NUMBER;
         }
         if (query.getUnsupported() != null) {
-            return "I cannot reliably interpret: " + query.getUnsupported() + ". Please clarify.";
+            return UNSUPPORTED_QUERY_FORMAT.formatted(query.getUnsupported());
         }
         if (query.getFilters().isEmpty() && query.getPreferences().isEmpty()) {
             return CLOTHING_REQUEST;
@@ -59,23 +60,24 @@ public class ShoppingAssistant {
         List<String> filters = query.getFilters();
         List<String> preferences = query.getPreferences();
         String intent = query.getUnsupported() != null || (filters.isEmpty() && preferences.isEmpty())
-                ? "clarification" : "product search";
-        String explanation = "Intent: " + intent + "\nFilters: " + filters + "\nPreferences: " + preferences;
-        if (query.getUnsupported() != null) explanation += "\nUnrecognized: " + query.getUnsupported();
+                ? CLARIFICATION_INTENT : PRODUCT_SEARCH_INTENT;
+        String explanation = EXPLANATION_FORMAT.formatted(intent, filters, preferences);
+        if (query.getUnsupported() != null) explanation += UNRECOGNIZED_FORMAT.formatted(query.getUnsupported());
         return explanation;
     }
 
     private boolean needsProductReference(String message) {
         String text = message.toLowerCase(Locale.ROOT);
-        return text.matches(".*\\b(?:this|that|it)\\b.*") && text.matches(".*\\b(?:available|in stock)\\b.*");
+        return text.matches(PRODUCT_PRONOUN_REGEX) && text.matches(AVAILABILITY_REGEX);
     }
 
     private void appendVariant(StringBuilder answer, Variant variant) {
-        answer.append(variant.getProductId()).append(" | ").append(variant.getSku()).append(" | ").append(variant.getTitle());
-        if (variant.getColor() != null) answer.append(" | color=").append(variant.getColor());
-        if (variant.getSize() != null) answer.append(" | size=").append(variant.getSize());
-        if (variant.getWaist() != null) answer.append(" | waist=").append(variant.getWaist());
-        if (variant.getInseam() != null) answer.append(" | inseam=").append(variant.getInseam());
-        answer.append(" | Rs ").append(variant.getPrice()).append(" | stock=").append(variant.getStock()).append('\n');
+        answer.append(variant.getProductId()).append(FIELD_SEPARATOR)
+                .append(variant.getSku()).append(FIELD_SEPARATOR).append(variant.getTitle());
+        if (variant.getColor() != null) answer.append(COLOR_FIELD).append(variant.getColor());
+        if (variant.getSize() != null) answer.append(SIZE_FIELD).append(variant.getSize());
+        if (variant.getWaist() != null) answer.append(WAIST_FIELD).append(variant.getWaist());
+        if (variant.getInseam() != null) answer.append(INSEAM_FIELD).append(variant.getInseam());
+        answer.append(PRICE_FIELD).append(variant.getPrice()).append(STOCK_FIELD).append(variant.getStock()).append(LINE_BREAK);
     }
 }

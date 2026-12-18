@@ -1,5 +1,7 @@
 package com.nushop.assistant.product;
 
+import static com.nushop.assistant.product.ProductConstants.VARIANT_TABLE;
+
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -12,7 +14,7 @@ import lombok.NoArgsConstructor;
 @Entity
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
-@Table(name = "variants")
+@Table(name = VARIANT_TABLE)
 public class Variant {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)

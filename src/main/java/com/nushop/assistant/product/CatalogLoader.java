@@ -27,7 +27,7 @@ public class CatalogLoader implements ApplicationRunner {
     public void run(ApplicationArguments args) throws Exception {
         InputStream input = getClass().getResourceAsStream(CATALOG_PATH);
         if (input == null) {
-            throw new IllegalStateException("Catalog data/catalog.json is missing");
+            throw new IllegalStateException(MISSING_CATALOG);
         }
         List<Variant> variants = new ArrayList<>();
         try (input) {
@@ -66,22 +66,22 @@ public class CatalogLoader implements ApplicationRunner {
         variant.waist = number(options, WAIST);
         variant.inseam = number(options, INSEAM);
 
-        String[] titleParts = variant.title.split(" - ");
+        String[] titleParts = variant.title.split(LEGACY_TITLE_SEPARATOR);
         if (titleParts.length == 3) {
             if (variant.material == null) {
                 variant.material = materialFromTitle(titleParts[0]);
             }
-            if (kurta && variant.fit == null && titleParts[0].toLowerCase(Locale.ROOT).contains("straight kurta")) {
-                variant.fit = "straight";
+            if (kurta && variant.fit == null && titleParts[0].toLowerCase(Locale.ROOT).contains(LEGACY_STRAIGHT_KURTA)) {
+                variant.fit = LEGACY_KURTA_CUT;
             }
             if (variant.color == null) {
                 variant.color = titleParts[1];
             }
             String lastPart = titleParts[2].trim().toUpperCase(Locale.ROOT);
-            if (variant.size == null && lastPart.matches("XS|S|M|L|XL|XXL")) {
+            if (variant.size == null && lastPart.matches(LEGACY_SIZE_REGEX)) {
                 variant.size = lastPart;
             }
-            if (variant.waist == null && lastPart.matches("W[0-9]+")) {
+            if (variant.waist == null && lastPart.matches(LEGACY_WAIST_REGEX)) {
                 variant.waist = Integer.parseInt(lastPart.substring(1));
             }
         }
@@ -97,7 +97,7 @@ public class CatalogLoader implements ApplicationRunner {
         }
         String lowerTitle = title.toLowerCase(Locale.ROOT);
         for (Category category : CATEGORIES) {
-            if (lowerTitle.matches(".*\\b" + category.pattern() + "\\b.*")) return category.name();
+            if (lowerTitle.matches(CONTAINS_WORD_PREFIX_REGEX + category.pattern() + CONTAINS_WORD_SUFFIX_REGEX)) return category.name();
         }
         return null;
     }
@@ -105,7 +105,7 @@ public class CatalogLoader implements ApplicationRunner {
     private String materialFromTitle(String title) {
         String lowerTitle = title.toLowerCase(Locale.ROOT);
         for (String material : MATERIALS) {
-            if (lowerTitle.matches(".*\\b" + material + "\\b.*")) {
+            if (lowerTitle.matches(CONTAINS_WORD_PREFIX_REGEX + material + CONTAINS_WORD_SUFFIX_REGEX)) {
                 return material;
             }
         }

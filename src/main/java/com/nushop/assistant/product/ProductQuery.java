@@ -43,8 +43,8 @@ public class ProductQuery {
         add(filters, EXCLUDED_DECORATION, excludedDecoration);
         add(filters, WAIST, waist);
         add(filters, INSEAM, inseam);
-        if (maxPrice != null) filters.add("price " + (maxInclusive ? "<= " : "< ") + maxPrice);
-        if (minPrice != null) filters.add("price " + (minInclusive ? ">= " : "> ") + minPrice);
+        if (maxPrice != null) filters.add(PRICE_FILTER_FORMAT.formatted(maxInclusive ? AT_MOST_OPERATOR : LESS_THAN, maxPrice));
+        if (minPrice != null) filters.add(PRICE_FILTER_FORMAT.formatted(minInclusive ? AT_LEAST_OPERATOR : GREATER_THAN, minPrice));
         return filters;
     }
 
@@ -57,6 +57,6 @@ public class ProductQuery {
     }
 
     private void add(List<String> filters, String name, Object value) {
-        if (value != null) filters.add(name + "=" + value);
+        if (value != null) filters.add(ATTRIBUTE_FILTER_FORMAT.formatted(name, value));
     }
 }
