@@ -1,5 +1,7 @@
 package com.nushop.assistant.help;
 
+import static com.nushop.assistant.AssistantTestConstants.*;
+import static com.nushop.assistant.help.HelpServiceTestConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import com.nushop.assistant.ShoppingAssistant;
@@ -13,104 +15,104 @@ class HelpServiceTest {
 
     @Test
     void currentReturnPolicyHasSectionCitation() {
-        String answer = assistant.answer("how long do I have to return something");
-        assertTrue(answer.contains("10 days"));
-        assertFalse(answer.contains("14 days"));
-        assertTrue(answer.contains("Returning for a refund"));
-        assertTrue(answer.contains("https://nushop.in/help/returns-exchanges#returning-for-a-refund"));
-        assertTrue(answer.contains("version 3"));
+        String answer = assistant.answer(RETURN_WINDOW_QUERY);
+        assertTrue(answer.contains(CURRENT_RETURN_WINDOW));
+        assertFalse(answer.contains(OBSOLETE_RETURN_WINDOW));
+        assertTrue(answer.contains(RETURN_SECTION));
+        assertTrue(answer.contains(RETURN_SECTION_URL));
+        assertTrue(answer.contains(RETURN_SECTION_VERSION));
     }
 
     @Test
     void exchangeAndDeliveryAnswersUseTheirOwnSections() {
-        String exchange = assistant.answer("do you exchange sizes");
-        assertTrue(exchange.contains("7 days"));
-        assertTrue(exchange.contains("#exchanging-for-a-different-size"));
-        String delivery = assistant.answer("is delivery free");
-        assertTrue(delivery.contains("999"));
-        assertTrue(delivery.contains("#when-delivery-is-free"));
+        String exchange = assistant.answer(SIZE_EXCHANGE_QUERY);
+        assertTrue(exchange.contains(SIZE_EXCHANGE_WINDOW));
+        assertTrue(exchange.contains(SIZE_EXCHANGE_ANCHOR));
+        String delivery = assistant.answer(FREE_DELIVERY_QUERY);
+        assertTrue(delivery.contains(FREE_DELIVERY_THRESHOLD));
+        assertTrue(delivery.contains(FREE_DELIVERY_ANCHOR));
     }
 
     @Test
     void orderStatusAndUnsupportedDestinationsDoNotGuess() {
-        assertTrue(assistant.answer("where is my order").contains("don't know your order status"));
-        assertTrue(assistant.answer("has my order shipped").contains("don't know your order status"));
-        assertTrue(assistant.answer("do you ship to Nepal").contains("don't know"));
+        assertTrue(assistant.answer(ORDER_STATUS_QUERY).contains(UNKNOWN_ORDER_STATUS));
+        assertTrue(assistant.answer(ORDER_SHIPPED_QUERY).contains(UNKNOWN_ORDER_STATUS));
+        assertTrue(assistant.answer(NEPAL_SHIPPING_QUERY).contains(UNKNOWN_POLICY));
     }
 
     @Test
     void orderDeliveryTimingIsNotPresentedAsARealTimePromise() {
-        String answer = assistant.answer("when will my order arrive");
-        assertTrue(answer.contains("cannot see your order status"));
-        assertTrue(answer.contains("General delivery timelines"));
-        assertTrue(answer.contains("#standard-delivery"));
+        String answer = assistant.answer(ORDER_ARRIVAL_QUERY);
+        assertTrue(answer.contains(NO_LIVE_ORDER_STATUS));
+        assertTrue(answer.contains(GENERAL_DELIVERY_TIMELINES));
+        assertTrue(answer.contains(STANDARD_DELIVERY_ANCHOR));
     }
 
     @Test
     void specificQuestionsAreNotAnsweredAsIfTheDetailsWereKnown() {
-        assertTrue(assistant.answer("how much does it cost to return an item").contains("don't know"));
-        assertTrue(assistant.answer("can I return a worn shirt").contains("unworn"));
-        assertTrue(assistant.answer("do you accept paypal").contains("don't know"));
-        assertTrue(assistant.answer("is return free").contains("don't know"));
-        assertTrue(assistant.answer("do you accept gift cards").contains("don't know"));
+        assertTrue(assistant.answer(RETURN_COST_QUERY).contains(UNKNOWN_POLICY));
+        assertTrue(assistant.answer(WORN_RETURN_QUERY).contains(UNWORN_REQUIREMENT));
+        assertTrue(assistant.answer(PAYPAL_QUERY).contains(UNKNOWN_POLICY));
+        assertTrue(assistant.answer(FREE_RETURN_QUERY).contains(UNKNOWN_POLICY));
+        assertTrue(assistant.answer(GIFT_CARD_QUERY).contains(UNKNOWN_POLICY));
     }
 
     @Test
     void sectionlessCodArticleLinksToTheArticle() {
-        String answer = assistant.answer("can I pay cash on delivery");
-        assertTrue(answer.contains("5,000"));
-        assertTrue(answer.contains("https://nushop.in/help/cod"));
-        assertFalse(answer.contains("https://nushop.in/help/cod#"));
+        String answer = assistant.answer(CASH_ON_DELIVERY_QUERY);
+        assertTrue(answer.contains(CASH_ON_DELIVERY_LIMIT));
+        assertTrue(answer.contains(CASH_ON_DELIVERY_URL));
+        assertFalse(answer.contains(CASH_ON_DELIVERY_ANCHORED_URL_PREFIX));
     }
 
     @Test
     void productSearchStillWorksThroughTheSameEntryPoint() {
-        assertTrue(assistant.answer("navy shirt in L under 1500").contains("No in-stock"));
-        assertTrue(assistant.answer("cotton kurta size L").contains("GEN-7714"));
+        assertTrue(assistant.answer(NAVY_SHIRT_QUERY).contains(PRODUCT_NO_MATCH));
+        assertTrue(assistant.answer(COTTON_KURTA_QUERY).contains(LEGACY_KURTA_SKU));
     }
 
     @Test
     void coversTheHelpArticlesMissingFromTheFirstVersion() {
-        assertTrue(assistant.answer("can I cancel my order").contains("#before-dispatch"));
-        assertTrue(assistant.answer("can I cancel after dispatch").contains("cannot be cancelled"));
-        assertTrue(assistant.answer("my shirt arrived damaged").contains("/damaged-item#what-to-do"));
-        assertTrue(assistant.answer("can I stack coupon codes").contains("One coupon per order"));
-        assertTrue(assistant.answer("mens shirt size chart").contains("/size-guide#mens-shirts"));
-        assertTrue(assistant.answer("how do I contact support").contains("/help/contact"));
+        assertTrue(assistant.answer(CANCEL_ORDER_QUERY).contains(BEFORE_DISPATCH_ANCHOR));
+        assertTrue(assistant.answer(CANCEL_AFTER_DISPATCH_QUERY).contains(CANNOT_CANCEL));
+        assertTrue(assistant.answer(DAMAGED_ITEM_QUERY).contains(DAMAGED_ITEM_SECTION));
+        assertTrue(assistant.answer(STACK_COUPON_QUERY).contains(SINGLE_COUPON_RULE));
+        assertTrue(assistant.answer(SHIRT_SIZE_CHART_QUERY).contains(SHIRT_SIZE_CHART_SECTION));
+        assertTrue(assistant.answer(CONTACT_SUPPORT_QUERY).contains(CONTACT_SUPPORT_PATH));
     }
 
     @Test
     void selectsTheSectionThatActuallyAnswersTheQuestion() {
-        assertTrue(assistant.answer("how do I return my item").contains("#how-to-start-one"));
-        assertTrue(assistant.answer("how much is express delivery").contains("Rs 149"));
-        assertTrue(assistant.answer("can I pay on delivery").contains("/help/cod"));
-        assertTrue(assistant.answer("is no-cost EMI available").contains("/payment-methods#emi"));
-        String refund = assistant.answer("when will I get my refund for the return");
-        assertTrue(refund.contains("cannot see your refund status"));
-        assertTrue(refund.contains("#when-the-money-reaches-you"));
-        assertFalse(refund.contains("#returning-for-a-refund"));
+        assertTrue(assistant.answer(START_RETURN_QUERY).contains(START_RETURN_ANCHOR));
+        assertTrue(assistant.answer(EXPRESS_COST_QUERY).contains(EXPRESS_FEE));
+        assertTrue(assistant.answer(PAY_ON_DELIVERY_QUERY).contains(CASH_ON_DELIVERY_PATH));
+        assertTrue(assistant.answer(NO_COST_EMI_QUERY).contains(EMI_SECTION_PATH));
+        String refund = assistant.answer(MY_REFUND_QUERY);
+        assertTrue(refund.contains(NO_LIVE_REFUND_STATUS));
+        assertTrue(refund.contains(REFUND_TIMELINE_ANCHOR));
+        assertFalse(refund.contains(RETURN_WINDOW_ANCHOR));
     }
 
     @Test
     void distinguishesKnownHelpPolicyFromUnsupportedDetails() {
-        String colorExchange = assistant.answer("can I exchange for a different colour");
-        assertTrue(colorExchange.contains("don't know"));
-        assertFalse(colorExchange.contains("7 days"));
-        String pickup = assistant.answer("when does my return pickup happen");
-        assertTrue(pickup.contains("cannot see your pickup appointment"));
-        assertTrue(pickup.contains("within two working days"));
-        assertTrue(pickup.contains("#how-to-start-one"));
-        assertTrue(assistant.answer("what is your phone number").contains("does not list a phone number"));
-        assertTrue(assistant.answer("where do I enter a code for a coupon").contains("applied at checkout"));
+        String colorExchange = assistant.answer(COLOR_EXCHANGE_QUERY);
+        assertTrue(colorExchange.contains(UNKNOWN_POLICY));
+        assertFalse(colorExchange.contains(SIZE_EXCHANGE_WINDOW));
+        String pickup = assistant.answer(RETURN_PICKUP_QUERY);
+        assertTrue(pickup.contains(NO_LIVE_PICKUP_STATUS));
+        assertTrue(pickup.contains(PICKUP_WINDOW));
+        assertTrue(pickup.contains(START_RETURN_ANCHOR));
+        assertTrue(assistant.answer(PHONE_NUMBER_QUERY).contains(NO_PUBLISHED_PHONE_NUMBER));
+        assertTrue(assistant.answer(COUPON_CHECKOUT_QUERY).contains(COUPON_CHECKOUT));
     }
 
     @Test
     void doesNotApplyGeneralPolicyToUnknownDetails() {
-        assertTrue(assistant.answer("do you ship to Bhutan").contains("don't know"));
-        assertTrue(assistant.answer("how long does express delivery take").contains("don't know"));
-        assertTrue(assistant.answer("is COD available for my pincode").contains("cannot check"));
-        assertTrue(assistant.answer("the delivery person was rude").contains("cannot investigate"));
-        assertTrue(assistant.answer("can I return my shirt for store credit").contains("don't know"));
-        assertTrue(assistant.answer("did my refund go through").contains("don't know"));
+        assertTrue(assistant.answer(BHUTAN_SHIPPING_QUERY).contains(UNKNOWN_POLICY));
+        assertTrue(assistant.answer(EXPRESS_TIMELINE_QUERY).contains(UNKNOWN_POLICY));
+        assertTrue(assistant.answer(PINCODE_COD_QUERY).contains(NO_LIVE_ELIGIBILITY_CHECK));
+        assertTrue(assistant.answer(RUDE_DELIVERY_QUERY).contains(NO_LIVE_COMPLAINT_INVESTIGATION));
+        assertTrue(assistant.answer(STORE_CREDIT_QUERY).contains(UNKNOWN_POLICY));
+        assertTrue(assistant.answer(REFUND_STATUS_QUERY).contains(UNKNOWN_POLICY));
     }
 }

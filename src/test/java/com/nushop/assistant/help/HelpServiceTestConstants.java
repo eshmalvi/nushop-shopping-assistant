@@ -1,0 +1,78 @@
+package com.nushop.assistant.help;
+
+final class HelpServiceTestConstants {
+    static final String RETURN_WINDOW_QUERY = "how long do I have to return something";
+    static final String CURRENT_RETURN_WINDOW = "10 days";
+    static final String OBSOLETE_RETURN_WINDOW = "14 days";
+    static final String RETURN_SECTION = "Returning for a refund";
+    static final String RETURN_SECTION_URL = "https://nushop.in/help/returns-exchanges#returning-for-a-refund";
+    static final String RETURN_SECTION_VERSION = "version 3";
+    static final String SIZE_EXCHANGE_QUERY = "do you exchange sizes";
+    static final String SIZE_EXCHANGE_WINDOW = "7 days";
+    static final String SIZE_EXCHANGE_ANCHOR = "#exchanging-for-a-different-size";
+    static final String FREE_DELIVERY_THRESHOLD = "999";
+    static final String FREE_DELIVERY_ANCHOR = "#when-delivery-is-free";
+    static final String ORDER_STATUS_QUERY = "where is my order";
+    static final String ORDER_SHIPPED_QUERY = "has my order shipped";
+    static final String UNKNOWN_ORDER_STATUS = "don't know your order status";
+    static final String NEPAL_SHIPPING_QUERY = "do you ship to Nepal";
+    static final String UNKNOWN_POLICY = "don't know";
+    static final String ORDER_ARRIVAL_QUERY = "when will my order arrive";
+    static final String NO_LIVE_ORDER_STATUS = "cannot see your order status";
+    static final String GENERAL_DELIVERY_TIMELINES = "General delivery timelines";
+    static final String STANDARD_DELIVERY_ANCHOR = "#standard-delivery";
+    static final String RETURN_COST_QUERY = "how much does it cost to return an item";
+    static final String WORN_RETURN_QUERY = "can I return a worn shirt";
+    static final String UNWORN_REQUIREMENT = "unworn";
+    static final String PAYPAL_QUERY = "do you accept paypal";
+    static final String FREE_RETURN_QUERY = "is return free";
+    static final String GIFT_CARD_QUERY = "do you accept gift cards";
+    static final String CASH_ON_DELIVERY_QUERY = "can I pay cash on delivery";
+    static final String CASH_ON_DELIVERY_LIMIT = "5,000";
+    static final String CASH_ON_DELIVERY_URL = "https://nushop.in/help/cod";
+    static final String CASH_ON_DELIVERY_ANCHORED_URL_PREFIX = "https://nushop.in/help/cod#";
+    static final String PRODUCT_NO_MATCH = "No in-stock";
+    static final String CANCEL_ORDER_QUERY = "can I cancel my order";
+    static final String BEFORE_DISPATCH_ANCHOR = "#before-dispatch";
+    static final String CANCEL_AFTER_DISPATCH_QUERY = "can I cancel after dispatch";
+    static final String CANNOT_CANCEL = "cannot be cancelled";
+    static final String DAMAGED_ITEM_QUERY = "my shirt arrived damaged";
+    static final String DAMAGED_ITEM_SECTION = "/damaged-item#what-to-do";
+    static final String STACK_COUPON_QUERY = "can I stack coupon codes";
+    static final String SINGLE_COUPON_RULE = "One coupon per order";
+    static final String SHIRT_SIZE_CHART_QUERY = "mens shirt size chart";
+    static final String SHIRT_SIZE_CHART_SECTION = "/size-guide#mens-shirts";
+    static final String CONTACT_SUPPORT_QUERY = "how do I contact support";
+    static final String CONTACT_SUPPORT_PATH = "/help/contact";
+    static final String START_RETURN_QUERY = "how do I return my item";
+    static final String START_RETURN_ANCHOR = "#how-to-start-one";
+    static final String EXPRESS_COST_QUERY = "how much is express delivery";
+    static final String EXPRESS_FEE = "Rs 149";
+    static final String PAY_ON_DELIVERY_QUERY = "can I pay on delivery";
+    static final String CASH_ON_DELIVERY_PATH = "/help/cod";
+    static final String NO_COST_EMI_QUERY = "is no-cost EMI available";
+    static final String EMI_SECTION_PATH = "/payment-methods#emi";
+    static final String MY_REFUND_QUERY = "when will I get my refund for the return";
+    static final String NO_LIVE_REFUND_STATUS = "cannot see your refund status";
+    static final String REFUND_TIMELINE_ANCHOR = "#when-the-money-reaches-you";
+    static final String RETURN_WINDOW_ANCHOR = "#returning-for-a-refund";
+    static final String COLOR_EXCHANGE_QUERY = "can I exchange for a different colour";
+    static final String RETURN_PICKUP_QUERY = "when does my return pickup happen";
+    static final String NO_LIVE_PICKUP_STATUS = "cannot see your pickup appointment";
+    static final String PICKUP_WINDOW = "within two working days";
+    static final String PHONE_NUMBER_QUERY = "what is your phone number";
+    static final String NO_PUBLISHED_PHONE_NUMBER = "does not list a phone number";
+    static final String COUPON_CHECKOUT_QUERY = "where do I enter a code for a coupon";
+    static final String COUPON_CHECKOUT = "applied at checkout";
+    static final String BHUTAN_SHIPPING_QUERY = "do you ship to Bhutan";
+    static final String EXPRESS_TIMELINE_QUERY = "how long does express delivery take";
+    static final String PINCODE_COD_QUERY = "is COD available for my pincode";
+    static final String NO_LIVE_ELIGIBILITY_CHECK = "cannot check";
+    static final String RUDE_DELIVERY_QUERY = "the delivery person was rude";
+    static final String NO_LIVE_COMPLAINT_INVESTIGATION = "cannot investigate";
+    static final String STORE_CREDIT_QUERY = "can I return my shirt for store credit";
+    static final String REFUND_STATUS_QUERY = "did my refund go through";
+
+    private HelpServiceTestConstants() {
+    }
+}

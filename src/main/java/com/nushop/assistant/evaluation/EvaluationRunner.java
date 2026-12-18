@@ -1,6 +1,11 @@
 package com.nushop.assistant.evaluation;
 
-import static com.nushop.assistant.AssistantConstants.*;
+import static com.nushop.assistant.AssistantConstants.EVAL_OPTION;
+import static com.nushop.assistant.TextConstants.EMPTY_TEXT;
+import static com.nushop.assistant.TextConstants.LINE_BREAK;
+import static com.nushop.assistant.TextConstants.SPACE;
+import static com.nushop.assistant.evaluation.CatalogOracleConstants.*;
+import static com.nushop.assistant.evaluation.EvaluationConstants.*;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nushop.assistant.ShoppingAssistant;
@@ -12,7 +17,6 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
-import java.util.regex.Pattern;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -23,8 +27,6 @@ import org.springframework.stereotype.Component;
 @RequiredArgsConstructor
 @Order(3)
 public class EvaluationRunner implements ApplicationRunner {
-    private static final Pattern PURCHASE_FACTS = Pattern.compile(" \\| Rs (\\d+) \\| stock=(\\d+)$");
-    private static final String HELP_URL = "https://nushop.in/help/";
     private final ShoppingAssistant assistant;
     private final ObjectMapper objectMapper;
 
@@ -43,38 +45,35 @@ public class EvaluationRunner implements ApplicationRunner {
 
     private List<ProductCase> productCases() {
         List<ProductCase> cases = new ArrayList<>();
-        addClothingCases(cases, "shirt", "shirts", List.of("navy", "white", "maroon", "black", "beige"),
-                List.of("s", "m", "l", "xl"), List.of(1000, 1500, 2500), false);
-        addClothingCases(cases, "kurta", "kurtas", List.of("maroon", "off white", "teal"),
-                List.of("s", "l", "xxl"), List.of(1349, 2100), true);
-        addClothingCases(cases, "dress", "dresses", List.of("black", "blush", "ivory"),
-                List.of("xs", "s", "m"), List.of(1550, 3000), true);
-        for (String waist : List.of("28", "30", "32", "34", "36", "38")) {
-            cases.add(new ProductCase("cheapest formal trousers in " + waist,
-                    row -> matchesWaist(row, waist) && row.occasion().equals("formal"), true));
-            cases.add(new ProductCase("show me trousers in " + waist + " below ₹2,100",
+        addClothingCases(cases, SHIRT, SHIRTS, SHIRT_COLORS, SHIRT_SIZES, List.of(1000, 1500, 2500), false);
+        addClothingCases(cases, KURTA, KURTAS, KURTA_COLORS, KURTA_SIZES, List.of(1349, 2100), true);
+        addClothingCases(cases, DRESS, DRESSES, DRESS_COLORS, DRESS_SIZES, List.of(1550, 3000), true);
+        for (String waist : WAIST_SIZES) {
+            cases.add(new ProductCase(CHEAPEST_TROUSER_QUERY_FORMAT.formatted(waist),
+                    row -> matchesWaist(row, waist) && row.occasion().equals(FORMAL_OCCASION), true));
+            cases.add(new ProductCase(BELOW_BUDGET_TROUSER_QUERY_FORMAT.formatted(waist),
                     row -> matchesWaist(row, waist) && row.price() < 2100, false));
-            for (String inseam : List.of("30", "32")) {
-                cases.add(new ProductCase("trousers size " + waist + "x" + inseam + " between 1500 and 2500",
+            for (String inseam : INSEAM_LENGTHS) {
+                cases.add(new ProductCase(TROUSER_RANGE_QUERY_FORMAT.formatted(waist, inseam),
                         row -> matchesWaist(row, waist) && row.inseam().equals(inseam)
                                 && row.price() >= 1500 && row.price() <= 2500, false));
             }
         }
-        cases.add(new ProductCase("cotton kurta size L", row -> row.category().equals("kurtas")
-                && row.size().equals("l") && List.of(row.material().split(" ")).contains("cotton"), false));
-        cases.add(new ProductCase("kurta but not embroidered", row -> row.category().equals("kurtas")
-                && !row.work().isEmpty() && !row.work().equals("embroidered"), false));
+        cases.add(new ProductCase(COTTON_KURTA_QUERY, row -> row.category().equals(KURTAS)
+                && row.size().equals(LARGE_SIZE) && List.of(row.material().split(SPACE)).contains(COTTON), false));
+        cases.add(new ProductCase(NON_EMBROIDERED_KURTA_QUERY, row -> row.category().equals(KURTAS)
+                && !row.work().isEmpty() && !row.work().equals(EMBROIDERED_WORK), false));
         return cases;
     }
 
     private void addClothingCases(List<ProductCase> cases, String garment, String category, List<String> colors,
             List<String> sizes, List<Integer> limits, boolean inclusive) {
+        String queryFormat = inclusive ? INCLUSIVE_BUDGET_QUERY_FORMAT : EXCLUSIVE_BUDGET_QUERY_FORMAT;
         for (String color : colors) {
             for (String size : sizes) {
                 for (int limit : limits) {
-                    String request = inclusive ? "I'm looking for a " + color + " " + garment + " size " + size + " up to "
-                            : color + " " + garment + " in " + size + " under ";
-                    cases.add(new ProductCase(request + limit, row -> row.category().equals(category)
+                    String request = queryFormat.formatted(color, garment, size, limit);
+                    cases.add(new ProductCase(request, row -> row.category().equals(category)
                             && row.color().equals(color) && row.size().equals(size)
                             && (row.price() < limit || (inclusive && row.price() == limit)), false));
                 }
@@ -83,7 +82,7 @@ public class EvaluationRunner implements ApplicationRunner {
     }
 
     private boolean matchesWaist(CatalogOracle.Row row, String waist) {
-        return row.category().equals("trousers") && row.waist().equals(waist);
+        return row.category().equals(TROUSERS) && row.waist().equals(waist);
     }
 
     private void evaluateProduct(ProductCase test, Map<String, CatalogOracle.Row> catalog, ProductMetrics metrics) {
@@ -97,16 +96,17 @@ public class EvaluationRunner implements ApplicationRunner {
         boolean orderError = false;
         int lastPrice = -1;
         String answer = assistant.answer(test.message());
-        boolean noMatch = answer.startsWith("No in-stock");
-        boolean refusal = answer.startsWith("I cannot") || answer.startsWith("Please") || answer.startsWith("Which product");
+        boolean noMatch = answer.startsWith(NO_MATCH_PREFIX);
+        boolean refusal = answer.startsWith(CANNOT_PREFIX) || answer.startsWith(PLEASE_PREFIX)
+                || answer.startsWith(PRODUCT_REFERENCE_PREFIX);
         if (!noMatch && !refusal) {
             for (String line : answer.lines().toList()) {
-                String[] fields = line.split(" \\| ", 3);
+                String[] fields = line.split(PRODUCT_FIELD_SEPARATOR_REGEX, 3);
                 if (fields.length < 3) {
                     factErrors++;
                     continue;
                 }
-                String key = fields[0] + "|" + fields[1];
+                String key = fields[0] + ROW_KEY_SEPARATOR + fields[1];
                 if (!returned.add(key) || !expected.contains(key)) wrong++;
                 var facts = PURCHASE_FACTS.matcher(line);
                 CatalogOracle.Row row = catalog.get(key);
@@ -130,60 +130,36 @@ public class EvaluationRunner implements ApplicationRunner {
         if (unstatedEmpty) metrics.unstatedEmpty++;
         if (orderError) metrics.orderErrors++;
         if (wrong > 0 || missed > 0 || factErrors > 0 || refusal || orderError || unstatedEmpty) {
-            metrics.details.add("  " + test.message() + " | wrong=" + wrong + " missed=" + missed
-                    + " bad facts=" + factErrors + " refusal=" + refusal + " order error=" + orderError + " unstated empty=" + unstatedEmpty);
+            metrics.details.add(PRODUCT_DETAIL_FORMAT.formatted(test.message(), wrong, missed, factErrors,
+                    refusal, orderError, unstatedEmpty));
         }
     }
 
     private String evaluateHelp() {
-        List<HelpCase> supported = List.of(
-                new HelpCase("is the return window still 14 days?", "10 days",
-                        "Returns & exchanges | Returning for a refund | version 3", "returns-exchanges#returning-for-a-refund"),
-                new HelpCase("do you exchange sizes", "7 days",
-                        "Returns & exchanges | Exchanging for a different size | version 3", "returns-exchanges#exchanging-for-a-different-size"),
-                new HelpCase("is delivery free", "Rs 999",
-                        "Delivery charges | When delivery is free | version 2", "delivery-charges#when-delivery-is-free"),
-                new HelpCase("can I pay cash on delivery", "Rs 5,000", "Cash on delivery | Cash on delivery | version 1", "cod"),
-                new HelpCase("can I cancel after dispatch", "cannot be cancelled",
-                        "Cancelling an order | After dispatch | version 1", "cancel-order#after-dispatch"),
-                new HelpCase("when does my return pickup happen", "within two working days",
-                        "Returns & exchanges | How to start one | version 3", "returns-exchanges#how-to-start-one"),
-                new HelpCase("how long do card refunds take", "Cards: 5-7 working days",
-                        "Refund timelines | When the money reaches you | version 1", "refund-timelines#when-the-money-reaches-you"),
-                new HelpCase("can I stack coupons with bank offers", "Coupons do not stack with bank offers",
-                        "Offers and coupons | Using a coupon | version 4", "offers-coupons#using-a-coupon"));
-        List<String> unknown = List.of("where is my order", "do you ship to Nepal", "is returning an item free",
-                "can I exchange for a different colour", "how long does express delivery take", "do you accept PayPal");
         List<String> errors = new ArrayList<>();
         int helpCorrect = 0;
-        for (HelpCase test : supported) {
+        for (HelpCase test : SUPPORTED_HELP_CASES) {
             String answer = assistant.answer(test.message());
             if (answer.contains(test.fact()) && answer.lines().anyMatch(test::hasCitation)
-                    && !answer.contains("returns-policy-old") && !answer.contains("14 days")) helpCorrect++;
-            else errors.add("  Missing fact or exact citation: " + test.message());
+                    && !answer.contains(OBSOLETE_RETURNS_SLUG) && !answer.contains(OBSOLETE_RETURN_WINDOW)) helpCorrect++;
+            else errors.add(MISSING_FACT_OR_CITATION_FORMAT.formatted(test.message()));
         }
         int abstentions = 0;
-        for (String message : unknown) {
+        for (String message : UNSUPPORTED_HELP_QUERIES) {
             String answer = assistant.answer(message);
-            if (answer.startsWith("I don't know") && !answer.contains("Source:")) abstentions++;
-            else errors.add("  Did not abstain: " + message);
+            if (answer.startsWith(UNKNOWN_HELP_PREFIX) && !answer.contains(CITATION_PREFIX)) abstentions++;
+            else errors.add(DID_NOT_ABSTAIN_FORMAT.formatted(message));
         }
-        return "Help answer and citation checks: " + helpCorrect + "/" + supported.size() + "\n"
-                + "Unsupported help abstentions: " + abstentions + "/" + unknown.size() + "\n"
+        return HELP_REPORT_FORMAT.formatted(helpCorrect, SUPPORTED_HELP_CASES.size(),
+                abstentions, UNSUPPORTED_HELP_QUERIES.size())
                 + formatErrors(errors);
     }
 
     private static String formatErrors(List<String> errors) {
-        return errors.isEmpty() ? "" : String.join("\n", errors) + "\n";
+        return errors.isEmpty() ? EMPTY_TEXT : String.join(LINE_BREAK, errors) + LINE_BREAK;
     }
 
     private record ProductCase(String message, Predicate<CatalogOracle.Row> qualifies, boolean priceSorted) {
-    }
-
-    private record HelpCase(String message, String fact, String citationLabel, String urlPath) {
-        boolean hasCitation(String line) {
-            return line.equals("Source: " + citationLabel + " | " + HELP_URL + urlPath);
-        }
     }
 
     private static class ProductMetrics {
@@ -199,16 +175,8 @@ public class EvaluationRunner implements ApplicationRunner {
         final List<String> details = new ArrayList<>();
 
         String report(int queries) {
-            return "Product queries: " + queries + "\n"
-                    + "Expected matching variant occurrences: " + expected + "\n"
-                    + "Wrong returned variant occurrences: " + wrong + "\n"
-                    + "Missed variant occurrences: " + missed + "\n"
-                    + "Incorrect price, stock or output rows: " + factErrors + "\n"
-                    + "Incorrect no-match replies: " + falseEmpty + "\n"
-                    + "Non-empty replies where none qualify: " + falseNonEmpty + "\n"
-                    + "Empty results not stated plainly: " + unstatedEmpty + "\n"
-                    + "Parser refusals: " + refusals + "\n"
-                    + "Cheapest-first ordering errors: " + orderErrors + "\n"
+            return PRODUCT_REPORT_FORMAT.formatted(queries, expected, wrong, missed, factErrors,
+                    falseEmpty, falseNonEmpty, unstatedEmpty, refusals, orderErrors)
                     + formatErrors(details);
         }
     }
