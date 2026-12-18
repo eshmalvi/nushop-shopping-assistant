@@ -31,6 +31,8 @@ import static com.nushop.assistant.constants.ProductSearchTestConstants.LARGE_SI
 import static com.nushop.assistant.constants.ProductSearchTestConstants.LARGE_SIZE_FILTER;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.LOW_PRICE_PREFERENCE_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.NAVY_FILTER;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.NAVY_SHIRT_NO_MATCH_REPLY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.NAVY_WITHOUT_CATEGORY_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.NORMALIZED_OFF_WHITE_COLOR;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.OFF_WHITE_KURTA_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.PRICE_FILTER;
@@ -42,6 +44,9 @@ import static com.nushop.assistant.constants.ProductSearchTestConstants.REPEATED
 import static com.nushop.assistant.constants.ProductSearchTestConstants.REQUEST_PROMPT;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.SEQUIN_DECORATION;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.SEQUIN_DRESS_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.SHIRT_WITHOUT_COLOR_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.SHIRT_WITHOUT_PRICE_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.SHIRT_WITHOUT_SIZE_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.SLIM_FIT;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.SLIM_STRIPED_SHIRTS_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.STRAIGHT_KURTA_QUERY;
@@ -201,6 +206,15 @@ class ProductSearchTest {
         assertEquals(all.subList(0, 6), capped.subList(0, 6));
         assertTrue(capped.get(6).startsWith(CAPPED_TROUSERS_TOTAL));
         assertEquals(116, all.size());
+    }
+
+    @Test
+    void noMatchNamesEachSingleConstraintWhoseRemovalWouldMatch() {
+        assertEquals(NAVY_SHIRT_NO_MATCH_REPLY, assistant.answer(NAVY_SHIRT_QUERY));
+        assertEquals(21, search.search(parser.parse(SHIRT_WITHOUT_COLOR_QUERY)).size());
+        assertEquals(8, search.search(parser.parse(SHIRT_WITHOUT_SIZE_QUERY)).size());
+        assertEquals(6, search.search(parser.parse(SHIRT_WITHOUT_PRICE_QUERY)).size());
+        assertTrue(search.search(parser.parse(NAVY_WITHOUT_CATEGORY_QUERY)).isEmpty());
     }
 
     @Test

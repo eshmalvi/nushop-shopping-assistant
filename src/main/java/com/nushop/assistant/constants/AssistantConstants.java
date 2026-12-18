@@ -9,6 +9,8 @@ public final class AssistantConstants {
     public static final String CLOTHING_REQUEST = "Please tell me what you are looking for: shirts, trousers, kurtas or dresses, "
             + "with any colour, size or budget. I can also answer delivery, returns and payment questions.";
     public static final String NO_MATCH = "No in-stock variants match all stated constraints.";
+    public static final String RELAXATION_HEADER = "\nRelaxing one constraint would match:";
+    public static final String RELAXATION_FORMAT = "\n- without %s: %s in stock";
     public static final String EMPTY_INTENT = "Intent: clarification (empty message)";
     public static final String HELP_INTENT = "Intent: help";
     public static final String PRODUCT_REFERENCE_INTENT = "Intent: clarification (which product?)";

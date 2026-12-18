@@ -23,9 +23,19 @@ import static com.nushop.assistant.constants.ProductConstants.WAIST;
 import static com.nushop.assistant.constants.ProductConstants.WEDDING_OR_FESTIVE;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
+import java.util.function.Supplier;
+import lombok.AccessLevel;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.With;
 
+@NoArgsConstructor
+@AllArgsConstructor(access = AccessLevel.PRIVATE)
+@With(AccessLevel.PRIVATE)
 public class ProductQuery {
     String category;
     String color;
@@ -50,21 +60,37 @@ public class ProductQuery {
     String unsupported;
 
     public List<String> getFilters() {
-        List<String> filters = new ArrayList<>();
-        add(filters, CATEGORY, category);
-        add(filters, COLOR, color);
-        add(filters, SIZE, size);
-        add(filters, MATERIAL, material);
-        add(filters, OCCASION, occasion);
-        add(filters, SLEEVE, sleeve);
-        add(filters, FIT, fit);
-        add(filters, PATTERN, pattern);
-        add(filters, DECORATION, decoration);
-        add(filters, EXCLUDED_DECORATION, excludedDecoration);
-        add(filters, WAIST, waist);
-        add(filters, INSEAM, inseam);
-        if (maxPrice != null) filters.add(PRICE_FILTER_FORMAT.formatted(maxInclusive ? AT_MOST_OPERATOR : LESS_THAN, maxPrice));
-        if (minPrice != null) filters.add(PRICE_FILTER_FORMAT.formatted(minInclusive ? AT_LEAST_OPERATOR : GREATER_THAN, minPrice));
+        return filters().stream().map(Filter::label).toList();
+    }
+
+    Map<String, ProductQuery> withoutOneFilter() {
+        Map<String, ProductQuery> relaxed = new LinkedHashMap<>();
+        for (Filter filter : filters()) relaxed.put(filter.label(), filter.without().get());
+        return relaxed;
+    }
+
+    private List<Filter> filters() {
+        List<Filter> filters = new ArrayList<>();
+        add(filters, CATEGORY, category, () -> withCategory(null));
+        add(filters, COLOR, color, () -> withColor(null));
+        add(filters, SIZE, size, () -> withSize(null));
+        add(filters, MATERIAL, material, () -> withMaterial(null));
+        add(filters, OCCASION, occasion, () -> withOccasion(null));
+        add(filters, SLEEVE, sleeve, () -> withSleeve(null));
+        add(filters, FIT, fit, () -> withFit(null));
+        add(filters, PATTERN, pattern, () -> withPattern(null));
+        add(filters, DECORATION, decoration, () -> withDecoration(null));
+        add(filters, EXCLUDED_DECORATION, excludedDecoration, () -> withExcludedDecoration(null));
+        add(filters, WAIST, waist, () -> withWaist(null));
+        add(filters, INSEAM, inseam, () -> withInseam(null));
+        if (maxPrice != null) {
+            filters.add(new Filter(PRICE_FILTER_FORMAT.formatted(maxInclusive ? AT_MOST_OPERATOR : LESS_THAN, maxPrice),
+                    () -> withMaxPrice(null)));
+        }
+        if (minPrice != null) {
+            filters.add(new Filter(PRICE_FILTER_FORMAT.formatted(minInclusive ? AT_LEAST_OPERATOR : GREATER_THAN, minPrice),
+                    () -> withMinPrice(null)));
+        }
         return filters;
     }
 
@@ -76,7 +102,10 @@ public class ProductQuery {
         return preferences;
     }
 
-    private void add(List<String> filters, String name, Object value) {
-        if (value != null) filters.add(ATTRIBUTE_FILTER_FORMAT.formatted(name, value));
+    private void add(List<Filter> filters, String name, Object value, Supplier<ProductQuery> without) {
+        if (value != null) filters.add(new Filter(ATTRIBUTE_FILTER_FORMAT.formatted(name, value), without));
+    }
+
+    private record Filter(String label, Supplier<ProductQuery> without) {
     }
 }

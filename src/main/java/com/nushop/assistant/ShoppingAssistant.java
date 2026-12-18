@@ -21,6 +21,8 @@ import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_PRONOUN_
 import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_REFERENCE;
 import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_REFERENCE_INTENT;
 import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_SEARCH_INTENT;
+import static com.nushop.assistant.constants.AssistantConstants.RELAXATION_FORMAT;
+import static com.nushop.assistant.constants.AssistantConstants.RELAXATION_HEADER;
 import static com.nushop.assistant.constants.AssistantConstants.SHOWING_FORMAT;
 import static com.nushop.assistant.constants.AssistantConstants.SIZE_FIELD;
 import static com.nushop.assistant.constants.AssistantConstants.STOCK_FIELD;
@@ -39,6 +41,7 @@ import com.nushop.assistant.product.ProductSearchService;
 import com.nushop.assistant.product.Variant;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -75,7 +78,7 @@ public class ShoppingAssistant {
         StringBuilder answer = new StringBuilder(UNDERSTOOD_FORMAT.formatted(query.getFilters(), query.getPreferences()));
         if (isFollowUp(message)) answer.append(FOLLOW_UP_NOTE).append(LINE_BREAK);
         List<Variant> matches = productSearch.search(query);
-        if (matches.isEmpty()) return answer.append(NO_MATCH).toString();
+        if (matches.isEmpty()) return answer.append(NO_MATCH).append(relaxationHints(query)).toString();
         for (Variant variant : matches.subList(0, Math.min(limit, matches.size()))) {
             appendVariant(answer, variant);
         }
@@ -102,6 +105,14 @@ public class ShoppingAssistant {
         if (query.getUnsupported() != null) explanation += UNRECOGNIZED_FORMAT.formatted(query.getUnsupported());
         if (isFollowUp(message)) explanation += LINE_BREAK + FOLLOW_UP_NOTE;
         return explanation;
+    }
+
+    private String relaxationHints(ProductQuery query) {
+        Map<String, Integer> counts = productSearch.matchCountsWithoutOneFilter(query);
+        if (counts.isEmpty()) return EMPTY_TEXT;
+        StringBuilder hints = new StringBuilder(RELAXATION_HEADER);
+        counts.forEach((filter, count) -> hints.append(RELAXATION_FORMAT.formatted(filter, count)));
+        return hints.toString();
     }
 
     private String withoutChainMarker(String message) {

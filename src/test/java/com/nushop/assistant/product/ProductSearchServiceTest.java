@@ -10,6 +10,7 @@ import static com.nushop.assistant.constants.ProductSearchServiceTestConstants.L
 import static com.nushop.assistant.constants.ProductSearchServiceTestConstants.LINEN_MATERIAL;
 import static com.nushop.assistant.constants.ProductSearchServiceTestConstants.MEDIUM_SIZE;
 import static com.nushop.assistant.constants.ProductSearchServiceTestConstants.NAVY_COLOR;
+import static com.nushop.assistant.constants.ProductSearchServiceTestConstants.PRICE_LIMIT_FILTER;
 import static com.nushop.assistant.constants.ProductSearchServiceTestConstants.PRINTED_DECORATION;
 import static com.nushop.assistant.constants.ProductSearchServiceTestConstants.SECOND_PRODUCT_ID;
 import static com.nushop.assistant.constants.ProductSearchServiceTestConstants.SECOND_SKU;
@@ -26,6 +27,7 @@ import static org.mockito.Mockito.when;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.DefaultApplicationArguments;
@@ -99,6 +101,28 @@ class ProductSearchServiceTest {
         query.maxPrice = 1500;
 
         assertTrue(search.search(query).isEmpty());
+    }
+
+    @Test
+    void countsWhatDroppingEachSingleFilterWouldMatch() {
+        rows.add(variant(FIRST_PRODUCT_ID, FIRST_SKU, 1799));
+        Variant white = variant(FIRST_PRODUCT_ID, SECOND_SKU, 999);
+        white.color = WHITE_COLOR;
+        white.size = MEDIUM_SIZE;
+        rows.add(white);
+        loadSnapshot();
+        ProductQuery query = new ProductQuery();
+        query.color = NAVY_COLOR;
+        query.size = LARGE_SIZE;
+        query.maxPrice = 1500;
+
+        assertEquals(Map.of(PRICE_LIMIT_FILTER, 1), search.matchCountsWithoutOneFilter(query));
+        assertEquals(1500, query.maxPrice);
+        query.color = null;
+        query.size = null;
+        query.maxPrice = 900;
+        assertTrue(search.search(query).isEmpty());
+        assertTrue(search.matchCountsWithoutOneFilter(query).isEmpty());
     }
 
     @Test

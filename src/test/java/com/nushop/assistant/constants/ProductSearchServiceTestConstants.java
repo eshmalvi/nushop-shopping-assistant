@@ -17,6 +17,7 @@ public final class ProductSearchServiceTestConstants {
     public static final String EMBROIDERED_DECORATION = "embroidered";
     public static final String PRINTED_DECORATION = "printed";
     public static final String UNKNOWN_REQUIREMENT = "gold buttons";
+    public static final String PRICE_LIMIT_FILTER = "price < 1500";
 
     private ProductSearchServiceTestConstants() {
     }

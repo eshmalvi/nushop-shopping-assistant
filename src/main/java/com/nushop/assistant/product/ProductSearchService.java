@@ -11,7 +11,9 @@ import static com.nushop.assistant.constants.ProductConstants.WEDDING;
 
 import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
@@ -43,6 +45,18 @@ public class ProductSearchService implements ApplicationRunner {
         }
         matches.sort(order);
         return matches;
+    }
+
+    public Map<String, Integer> matchCountsWithoutOneFilter(ProductQuery query) {
+        Map<String, Integer> counts = new LinkedHashMap<>();
+        Map<String, ProductQuery> relaxedQueries = query.withoutOneFilter();
+        // Dropping the only filter would match the whole catalog, which is not a useful hint.
+        if (relaxedQueries.size() < 2) return counts;
+        relaxedQueries.forEach((filter, relaxed) -> {
+            int count = (int) inStockVariants.stream().filter(variant -> matches(variant, relaxed)).count();
+            if (count > 0) counts.put(filter, count);
+        });
+        return counts;
     }
 
     private boolean matches(Variant variant, ProductQuery query) {

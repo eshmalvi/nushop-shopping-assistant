@@ -43,6 +43,17 @@ public final class ProductSearchTestConstants {
     public static final String WHITE_ONLY_UNDERSTOOD = "Understood: filters [color=white], preferences []";
     public static final String FOLLOW_UP_NOTE = "Note: I read one message at a time, so constraints from earlier messages are not applied.";
     public static final String GREETING = "hi";
+    public static final String NAVY_SHIRT_NO_MATCH_REPLY = """
+            Understood: filters [category=shirts, color=navy, size=L, price < 1500], preferences []
+            No in-stock variants match all stated constraints.
+            Relaxing one constraint would match:
+            - without color=navy: 21 in stock
+            - without size=L: 8 in stock
+            - without price < 1500: 6 in stock""";
+    public static final String SHIRT_WITHOUT_COLOR_QUERY = "shirt in L under 1500";
+    public static final String SHIRT_WITHOUT_SIZE_QUERY = "navy shirt under 1500";
+    public static final String SHIRT_WITHOUT_PRICE_QUERY = "navy shirt in L";
+    public static final String NAVY_WITHOUT_CATEGORY_QUERY = "navy in L under 1500";
     public static final String REQUEST_PROMPT = "Please tell me what you are looking for";
 
     private ProductSearchTestConstants() {
