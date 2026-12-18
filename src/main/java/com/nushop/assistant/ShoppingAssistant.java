@@ -19,7 +19,10 @@ public class ShoppingAssistant {
     public String answer(String message) {
         if (message == null || message.isBlank()) return "Please provide a message.";
         String text = message.toLowerCase(Locale.ROOT);
-        if (isHelpQuestion(text) && !isProductRequest(text)) return help.answer(message);
+        if (help.handles(text)) return help.answer(message);
+        if (text.matches(".*\\b(?:this|that|it)\\b.*") && text.matches(".*\\b(?:available|in stock)\\b.*")) {
+            return "Which product do you mean? Tell me the product name or what you are looking for.";
+        }
         ProductQuery query;
         try {
             query = parser.parse(message);
@@ -44,15 +47,5 @@ public class ShoppingAssistant {
                     variant.waist, variant.inseam, variant.price, variant.stock));
         }
         return answer.toString().trim();
-    }
-
-    private boolean isProductRequest(String text) {
-        boolean product = text.matches(".*\\b(shirts?|trousers?|kurtas?|dress(?:es)?)\\b.*");
-        boolean policy = text.matches(".*\\b(return|returns|returning|exchange|exchanges|exchanging|refund|refunds|delivery|shipping|cod|payment|payments|cancel|cancelled|damaged)\\b.*");
-        return product && !policy;
-    }
-
-    private boolean isHelpQuestion(String text) {
-        return text.matches(".*\\b(return|returns|returning|exchange|exchanges|exchanging|refund|refunds|delivery|deliver|shipping|ship|order|orders|payment|payments|pay|accept|cod|cash on delivery|nepal|international|overseas|support|complaint)\\b.*");
     }
 }

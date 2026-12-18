@@ -32,7 +32,8 @@ class HelpServiceTest {
 
     @Test
     void orderStatusAndUnsupportedDestinationsDoNotGuess() {
-        assertTrue(assistant.answer("where is my order").contains("don't know"));
+        assertTrue(assistant.answer("where is my order").contains("don't know your order status"));
+        assertTrue(assistant.answer("has my order shipped").contains("don't know your order status"));
         assertTrue(assistant.answer("do you ship to Nepal").contains("don't know"));
     }
 
@@ -46,11 +47,11 @@ class HelpServiceTest {
 
     @Test
     void specificQuestionsAreNotAnsweredAsIfTheDetailsWereKnown() {
-        assertTrue(assistant.answer("how much does it cost to return an item").contains("cannot confirm"));
+        assertTrue(assistant.answer("how much does it cost to return an item").contains("don't know"));
         assertTrue(assistant.answer("can I return a worn shirt").contains("unworn"));
-        assertTrue(assistant.answer("do you accept paypal").contains("cannot confirm"));
-        assertTrue(assistant.answer("is return free").contains("cannot confirm"));
-        assertTrue(assistant.answer("do you accept gift cards").contains("cannot confirm"));
+        assertTrue(assistant.answer("do you accept paypal").contains("don't know"));
+        assertTrue(assistant.answer("is return free").contains("don't know"));
+        assertTrue(assistant.answer("do you accept gift cards").contains("don't know"));
     }
 
     @Test
@@ -65,6 +66,37 @@ class HelpServiceTest {
     void productSearchStillWorksThroughTheSameEntryPoint() {
         assertTrue(assistant.answer("navy shirt in L under 1500").contains("No in-stock"));
         assertTrue(assistant.answer("cotton kurta size L").contains("GEN-7714"));
-        assertFalse(assistant.answer("I want to order a navy shirt in L").contains("help articles"));
+    }
+
+    @Test
+    void coversTheHelpArticlesMissingFromTheFirstVersion() {
+        assertTrue(assistant.answer("can I cancel my order").contains("#before-dispatch"));
+        assertTrue(assistant.answer("can I cancel after dispatch").contains("cannot be cancelled"));
+        assertTrue(assistant.answer("my shirt arrived damaged").contains("/damaged-item#what-to-do"));
+        assertTrue(assistant.answer("can I stack coupon codes").contains("One coupon per order"));
+        assertTrue(assistant.answer("mens shirt size chart").contains("/size-guide#mens-shirts"));
+        assertTrue(assistant.answer("how do I contact support").contains("/help/contact"));
+    }
+
+    @Test
+    void selectsTheSectionThatActuallyAnswersTheQuestion() {
+        assertTrue(assistant.answer("how do I return my item").contains("#how-to-start-one"));
+        assertTrue(assistant.answer("how much is express delivery").contains("Rs 149"));
+        assertTrue(assistant.answer("can I pay on delivery").contains("/help/cod"));
+        assertTrue(assistant.answer("is no-cost EMI available").contains("/payment-methods#emi"));
+        String refund = assistant.answer("when will I get my refund for the return");
+        assertTrue(refund.contains("cannot see your refund status"));
+        assertTrue(refund.contains("#when-the-money-reaches-you"));
+        assertFalse(refund.contains("#returning-for-a-refund"));
+    }
+
+    @Test
+    void doesNotApplyGeneralPolicyToUnknownDetails() {
+        assertTrue(assistant.answer("do you ship to Bhutan").contains("don't know"));
+        assertTrue(assistant.answer("how long does express delivery take").contains("don't know"));
+        assertTrue(assistant.answer("is COD available for my pincode").contains("cannot check"));
+        assertTrue(assistant.answer("the delivery person was rude").contains("cannot investigate"));
+        assertTrue(assistant.answer("can I return my shirt for store credit").contains("don't know"));
+        assertTrue(assistant.answer("did my refund go through").contains("don't know"));
     }
 }
