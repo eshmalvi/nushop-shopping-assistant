@@ -45,6 +45,13 @@ class HelpServiceTest {
     }
 
     @Test
+    void specificQuestionsAreNotAnsweredAsIfTheDetailsWereKnown() {
+        assertTrue(assistant.answer("how much does it cost to return an item").contains("cannot confirm"));
+        assertTrue(assistant.answer("can I return a worn shirt").contains("unworn"));
+        assertTrue(assistant.answer("do you accept paypal").contains("cannot confirm"));
+    }
+
+    @Test
     void sectionlessCodArticleLinksToTheArticle() {
         String answer = assistant.answer("can I pay cash on delivery");
         assertTrue(answer.contains("5,000"));
@@ -56,5 +63,6 @@ class HelpServiceTest {
     void productSearchStillWorksThroughTheSameEntryPoint() {
         assertTrue(assistant.answer("navy shirt in L under 1500").contains("No in-stock"));
         assertTrue(assistant.answer("cotton kurta size L").contains("GEN-7714"));
+        assertFalse(assistant.answer("I want to order a navy shirt in L").contains("help articles"));
     }
 }

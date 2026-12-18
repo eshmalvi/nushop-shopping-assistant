@@ -52,11 +52,16 @@ public class HelpService {
                 && text.matches(".*\\b(when|how long|time|times|days|reach|receive)\\b.*")) {
             article = "HC-003";
             heading = "When the money reaches you";
-        } else if (text.matches(".*\\b(payment|payments|pay|upi|cards?)\\b.*")) {
+        } else if (text.matches(".*\\b(payment|payments|pay|accept|upi|cards?)\\b.*")) {
             article = "HC-006";
             heading = "What we accept";
         }
         if (article == null) return unknown();
+        boolean unspecifiedReturnCost = (text.contains("return") && (text.contains("cost") || text.contains("fee")));
+        boolean unknownPaymentMethod = text.contains("paypal");
+        if (unspecifiedReturnCost || unknownPaymentMethod) {
+            note = "I cannot confirm the requested detail from the articles. Relevant policy: " + note;
+        }
         for (HelpSection section : sections) {
             if (section.articleId.equals(article) && (heading == null || section.section.equals(heading))) {
                 return note + section.text.replace("**", "").trim() + "\nSource: " + section.title + " | "
