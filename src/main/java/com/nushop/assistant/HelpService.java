@@ -23,7 +23,7 @@ public class HelpService {
         String text = normalize(message);
         return has(text, "returns?|returning|exchang(e|es|ing)|swap|refunds?|deliver(y|ed)?|shipping|ship|"
                 + "pay(ment|ments)?|accept|cod|cash on delivery|emi|upi|cancel(l?ing|l?ed|lation)?|"
-                + "damaged|wrong item|coupons?|promo codes?|size (guide|chart)|"
+                + "damaged|wrong item|coupons?|promo codes?|size (guide|chart)|telephone number|"
                 + "support|contact|complaint|phone number|customer service|track(ing)?|order status|"
                 + "where (is|s) my order|has my order (shipped|dispatched)|order arriv(e|ed)");
     }
@@ -38,7 +38,11 @@ public class HelpService {
         if (has(text, "rude|complaint|complain")) {
             return "I cannot investigate the incident here. Please contact store support.\n\n" + cite("HC-011");
         }
-        if (has(text, "contact|support|phone number|customer service")) return cite("HC-011");
+        if (has(text, "phone number|telephone number")) {
+            return "The help article does not list a phone number. Here are the published support options:\n\n"
+                    + cite("HC-011");
+        }
+        if (has(text, "contact|support|customer service")) return cite("HC-011");
         if (has(text, "size (guide|chart)")) return sizeGuide(text);
         if (has(text, "cancel(l?ing|l?ed|lation)?")) {
             if (has(text, "after dispatch|already (shipped|dispatched)|once dispatched")) {
@@ -57,7 +61,9 @@ public class HelpService {
         if (has(text, "returns?|returning|exchang(e|es|ing)|swap|refunds?")) return returnsAndExchanges(text);
         if (has(text, "gift cards?|paypal|wallets?|bnpl|vouchers?|apple pay|google pay")) return unknown();
         if (has(text, "coupons?|promo codes?")) {
-            if (has(text, "what (is|are)|give me|active|today|a code|any codes?")) return unknown();
+            if (has(text, "give me|active|today|any (codes?|coupons?)|what (is|s) (the|a|your) (coupon|promo) code")) {
+                return unknown();
+            }
             if (has(text, "sale|discounted|marked down")) return cite("HC-010", "Sale items");
             return cite("HC-010", "Using a coupon");
         }
@@ -80,7 +86,14 @@ public class HelpService {
         boolean returns = has(text, "returns?|returning|refunds?");
         boolean exchange = has(text, "exchang(e|es|ing)|swap");
         if (has(text, "store credit|gift cards?|in store|at the store|to the store")) return unknown();
-        if (has(text, "cost|fee|fees|free|charges?|shipping|pickup")) {
+        if (exchange && has(text, "colou?rs?|different (item|product|style)|another (item|product|style)")) {
+            return unknown();
+        }
+        if (has(text, "pick ?up") && has(text, "when|how long|how soon|how many days|schedul(e|ed|ing)")) {
+            String policy = cite("HC-014", "How to start one");
+            return has(text, "my") ? "I cannot see your pickup appointment. General policy:\n\n" + policy : policy;
+        }
+        if (has(text, "cost|fee|fees|free|charges?|shipping|pick ?up")) {
             if (returns) return unknown();
             return cite("HC-014", "Exchanging for a different size");
         }

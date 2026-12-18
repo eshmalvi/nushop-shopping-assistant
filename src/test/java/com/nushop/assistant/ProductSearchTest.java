@@ -58,6 +58,26 @@ class ProductSearchTest {
     }
 
     @Test
+    void parsesTwoSidedPricesAndCompactTrouserSizesWithoutOverwritingConstraints() {
+        ProductQuery query = parser.parse("trousers size 32x30 between 1500 and 2400");
+        assertNull(query.unsupported);
+        List<Variant> variants = search.search(query);
+        assertFalse(variants.isEmpty());
+        assertTrue(variants.stream().anyMatch(v -> v.price == 2400));
+        assertTrue(variants.stream().allMatch(v -> v.waist == 32 && v.inseam == 30 && v.price >= 1500 && v.price <= 2400));
+        assertNotNull(parser.parse("trousers size 32x30 waist 34").unsupported);
+        assertNotNull(parser.parse("trousers between 1500 and 2400 under 2000").unsupported);
+    }
+
+    @Test
+    void readsKurtaCutAndPrintFromCatalogEvidence() {
+        assertTrue(assistant.answer("straight cotton kurta size L").contains("GEN-7714"));
+        List<Variant> variants = search.search(parser.parse("printed kurta"));
+        assertFalse(variants.isEmpty());
+        assertTrue(variants.stream().allMatch(v -> "printed".equals(v.decoration)));
+    }
+
+    @Test
     void sequinIsARequiredConstraint() {
         ProductQuery query = parser.parse("sequin dress under 3000");
         assertNull(query.unsupported);

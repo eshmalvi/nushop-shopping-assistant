@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -54,8 +55,9 @@ public class CatalogLoader implements ApplicationRunner {
         variant.material = text(attributes, "material");
         variant.occasion = text(attributes, "occasion");
         variant.sleeve = text(attributes, "sleeve");
-        variant.fit = text(attributes, "fit");
-        variant.pattern = text(attributes, "pattern");
+        boolean kurta = "kurtas".equals(variant.category);
+        variant.fit = text(attributes, kurta ? "cut" : "fit");
+        variant.pattern = text(attributes, kurta ? "work" : "pattern");
         variant.decoration = text(attributes, "work");
         if (variant.decoration == null) {
             variant.decoration = text(attributes, "embellishment");
@@ -70,10 +72,13 @@ public class CatalogLoader implements ApplicationRunner {
             if (variant.material == null) {
                 variant.material = materialFromTitle(titleParts[0]);
             }
+            if (kurta && variant.fit == null && titleParts[0].toLowerCase(Locale.ROOT).contains("straight kurta")) {
+                variant.fit = "straight";
+            }
             if (variant.color == null) {
                 variant.color = titleParts[1];
             }
-            String lastPart = titleParts[2].trim().toUpperCase();
+            String lastPart = titleParts[2].trim().toUpperCase(Locale.ROOT);
             if (variant.size == null && lastPart.matches("XS|S|M|L|XL|XXL")) {
                 variant.size = lastPart;
             }
@@ -87,14 +92,14 @@ public class CatalogLoader implements ApplicationRunner {
     private String category(JsonNode path, String title) {
         for (JsonNode part : path) {
             if (!part.isNull()) {
-                String value = part.asText().toLowerCase();
+                String value = part.asText().toLowerCase(Locale.ROOT);
                 if (value.equals("shirts") || value.equals("trousers")
                         || value.equals("kurtas") || value.equals("dresses")) {
                     return value;
                 }
             }
         }
-        String lowerTitle = title.toLowerCase();
+        String lowerTitle = title.toLowerCase(Locale.ROOT);
         if (lowerTitle.matches(".*\\bshirts?\\b.*")) return "shirts";
         if (lowerTitle.matches(".*\\btrousers?\\b.*")) return "trousers";
         if (lowerTitle.matches(".*\\bkurtas?\\b.*")) return "kurtas";
@@ -103,7 +108,7 @@ public class CatalogLoader implements ApplicationRunner {
     }
 
     private String materialFromTitle(String title) {
-        String lowerTitle = title.toLowerCase();
+        String lowerTitle = title.toLowerCase(Locale.ROOT);
         String[] materials = {"polyester blend", "stretch cotton", "cotton twill", "cotton silk",
                 "cotton blend", "oxford cotton", "linen blend", "chanderi", "chiffon", "cotton",
                 "crepe", "georgette", "khadi", "linen", "poplin", "rayon", "satin"};

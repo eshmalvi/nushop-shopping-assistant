@@ -91,6 +91,19 @@ class HelpServiceTest {
     }
 
     @Test
+    void distinguishesKnownHelpPolicyFromUnsupportedDetails() {
+        String colorExchange = assistant.answer("can I exchange for a different colour");
+        assertTrue(colorExchange.contains("don't know"));
+        assertFalse(colorExchange.contains("7 days"));
+        String pickup = assistant.answer("when does my return pickup happen");
+        assertTrue(pickup.contains("cannot see your pickup appointment"));
+        assertTrue(pickup.contains("within two working days"));
+        assertTrue(pickup.contains("#how-to-start-one"));
+        assertTrue(assistant.answer("what is your phone number").contains("does not list a phone number"));
+        assertTrue(assistant.answer("where do I enter a code for a coupon").contains("applied at checkout"));
+    }
+
+    @Test
     void doesNotApplyGeneralPolicyToUnknownDetails() {
         assertTrue(assistant.answer("do you ship to Bhutan").contains("don't know"));
         assertTrue(assistant.answer("how long does express delivery take").contains("don't know"));

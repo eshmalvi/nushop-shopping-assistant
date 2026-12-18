@@ -22,15 +22,23 @@ public class ProductQueryParser {
         text = text.replaceAll("\\bnavy[ -]blue\\b", "navy").replaceAll("\\boff-white\\b", "off white");
         text = text.replaceAll("\\brupees?\\b|\\brs\\.?\\s*|₹", " ");
 
+        Matcher between = Pattern.compile("\\bbetween\\s+(\\d+)\\s+and\\s+(\\d+)\\b").matcher(text);
+        if (between.find()) {
+            query.minPrice = Integer.parseInt(between.group(1));
+            query.maxPrice = Integer.parseInt(between.group(2));
+            query.minInclusive = true;
+            query.maxInclusive = true;
+            text = between.replaceFirst(" ");
+        }
         Matcher max = Pattern.compile("\\b(under|below|less than|up to|at most|within|maximum|max)\\s*(?:of\\s*)?(\\d+)\\b").matcher(text);
-        if (max.find()) {
+        if (query.maxPrice == null && max.find()) {
             query.maxPrice = Integer.parseInt(max.group(2));
             query.maxInclusive = max.group(1).equals("up to") || max.group(1).equals("at most")
                     || max.group(1).equals("within") || max.group(1).equals("maximum") || max.group(1).equals("max");
             text = max.replaceFirst(" ");
         }
         Matcher min = Pattern.compile("\\b(over|above|more than|at least|minimum|min)\\s*(?:of\\s*)?(\\d+)\\b").matcher(text);
-        if (min.find()) {
+        if (query.minPrice == null && min.find()) {
             query.minPrice = Integer.parseInt(min.group(2));
             query.minInclusive = min.group(1).equals("at least") || min.group(1).equals("minimum") || min.group(1).equals("min");
             text = min.replaceFirst(" ");
@@ -100,13 +108,21 @@ public class ProductQueryParser {
             query.pattern = pattern.group(1);
             text = pattern.replaceFirst(" ");
         }
+        if ("trousers".equals(query.category)) {
+            Matcher dimensions = Pattern.compile("\\b(?:size\\s*)?(\\d+)\\s*[x×]\\s*(\\d+)\\b").matcher(text);
+            if (dimensions.find()) {
+                query.waist = Integer.parseInt(dimensions.group(1));
+                query.inseam = Integer.parseInt(dimensions.group(2));
+                text = dimensions.replaceFirst(" ");
+            }
+        }
         Matcher waist = Pattern.compile("\\b(?:waist\\s*|w)(\\d+)\\b").matcher(text);
-        if (waist.find()) {
+        if (query.waist == null && waist.find()) {
             query.waist = Integer.parseInt(waist.group(1));
             text = waist.replaceFirst(" ");
         }
         Matcher inseam = Pattern.compile("\\binseam\\s*(\\d+)\\b").matcher(text);
-        if (inseam.find()) {
+        if (query.inseam == null && inseam.find()) {
             query.inseam = Integer.parseInt(inseam.group(1));
             text = inseam.replaceFirst(" ");
         }
