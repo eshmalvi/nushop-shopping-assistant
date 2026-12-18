@@ -1,16 +1,16 @@
 # NuShop Shopping Assistant
 
-A small Java 21 command-line assistant. It loads the supplied catalog into an embedded H2 database and answers product and policy questions. No database server or API key is needed.
+A Java 21 command-line assistant. It loads the supplied catalog into in-memory H2 via Spring Data JPA and answers product and policy questions. No database server, model API, or keys are needed.
 
 ## Setup
 
-Install Java 21 and Maven 3.9 or later, then run this from the project folder:
+Install Java 21 and Maven 3.9 or later. From the project folder, run:
 
 ```sh
 mvn verify
 ```
 
-The first build downloads dependencies. It runs the tests and creates `target/shopping-assistant-1.0.0.jar`.
+The first build downloads dependencies. The Spring Boot parent in `pom.xml` pins the managed dependency versions. The build runs the tests and creates `target/shopping-assistant-1.0.0.jar`.
 
 ## Run one message
 
@@ -18,11 +18,17 @@ The first build downloads dependencies. It runs the tests and creates `target/sh
 java -jar target/shopping-assistant-1.0.0.jar --message="navy shirt in L under 1500"
 ```
 
-Other examples:
+That message has no matching in-stock variant. Try a query with results or a help question:
 
 ```sh
 java -jar target/shopping-assistant-1.0.0.jar --message="cheapest formal trousers in 32"
 java -jar target/shopping-assistant-1.0.0.jar --message="how long do I have to return something"
+```
+
+To see the interpreted intent and filters without returning variants, pass `--parse`. Omit `--message` to read one line from stdin:
+
+```sh
+printf '%s\n' 'navy shirt in L under 1500' | java -jar target/shopping-assistant-1.0.0.jar --parse
 ```
 
 ## Run the evaluation
@@ -31,19 +37,27 @@ java -jar target/shopping-assistant-1.0.0.jar --message="how long do I have to r
 java -jar target/shopping-assistant-1.0.0.jar --eval
 ```
 
-The evaluation sends 60 generated raw shirt queries through the assistant. An independent scan of the original JSON computes matching in-stock variants using category, colour, size and an exclusive price limit. Product ID and SKU together identify a result because some SKUs repeat.
+`EvaluationRunner` sends raw shopper messages through the same path as the CLI. `CatalogOracle` reads the original JSON directly, without using H2, the production parser, or the search service. It computes the matching in-stock variants for shirts, kurtas, dresses, and trousers. Cases cover title-only options, both kinds of price limits, waist and inseam, formality, material, and an exclusion. Product ID and SKU together identify a row because some SKUs repeat.
 
-- **Wrong returned variant occurrences:** results outside the expected set. A wrong match can mislead a shopper.
-- **Missed variant occurrences:** expected results not shown. The same variant may count in more than one query.
-- **Incorrect no-match replies:** the assistant said no match when the expected set was not empty.
-- **Non-empty replies where none qualify:** results when the expected set was empty.
-- **Parser refusals:** generated valid queries the assistant could not interpret.
-- **Help checks:** four hand-checked answer and citation cases; two unsupported-question abstention cases.
+| Metric | Local result | What it checks |
+| --- | ---: | --- |
+| Product queries | 122 | 120 generated queries and two additional material/exclusion cases |
+| Expected variant occurrences | 467 | A variant can qualify for several queries |
+| Wrong / missed variant occurrences | 0 / 0 | Extra or duplicate rows, and qualifying rows not shown |
+| Incorrect price, stock, or output rows | 0 | Printed price and stock must match that exact catalog record |
+| Incorrect empty / non-empty replies | 0 / 0 | A false no-match, or showing items when none qualify |
+| Empty results not stated plainly | 0 | An actually empty answer needs a clear no-match reply |
+| Parser refusals / cheapest-order errors | 0 / 0 | Refused valid test messages, or out-of-order prices on tested cheapest queries |
+| Help answer and citation checks | 8/8 | Expected fact, article, section, version, and URL; no superseded return policy |
+| Unsupported help abstentions | 6/6 | Unknown facts or live order details are not guessed |
 
-Last local run: 60 product queries, 155 expected variant occurrences, zero wrong or missed occurrences, zero false empty or false non-empty replies, zero parser refusals; help 4/4 and abstentions 2/2. **This is a narrow, template-based evaluation, not a claim that unseen questions are all correct.** It does not measure trousers, other garment types, subjective ranking, or alternative phrasing. The title convention is interpreted in both the app and the oracle, so a shared interpretation mistake can escape detection.
+The report lists failing cases separately. `mvn verify` also runs these checks as a regression test. **The blind spot is language coverage:** most queries come from a few templates, and the title convention is interpreted in both the app and the oracle. The zero-error results do not measure real shopper phrasing, subjective ranking, or all policy combinations.
 
 ## Known limits
 
-The parser supports a small English vocabulary, not every phrasing. It asks for clarification on leftover words rather than intentionally dropping them. No conversation history, typo correction, Hinglish, or live order tracking is provided. Help routing covers only a subset of article questions and may select a relevant section for a question it does not fully answer; treat it as a prototype, not a production help desk. Sectionless articles link to the article itself. The store URLs come from the supplied synthetic data and were not independently verified as live pages.
+- Search handles a small English vocabulary. Unrecognized constraints get a clarification instead of being dropped. Typos, Hinglish, and multi-turn context are out of scope. “Is this available in XL?” asks which product the shopper means.
+- `under` and `below` are exclusive. `up to` and `at most` are inclusive, as are both ends of `between`. Unknown attributes do not satisfy a hard filter, including exclusions. Generic cotton and linen include explicitly named blends.
+- Wedding and “not too flashy” change the ranking, not what qualifies. “Cheapest” sorts the results rather than imposing a price limit. The CLI prints all qualifying variants and never reserves stock.
+- Help is rule-based and can miss paraphrases or return a related section for a compound question. Sectionless articles link to the article. Citation URLs come from the supplied synthetic documentation; they have not been verified as live pages.
 
-`under` and `below` are exclusive; `up to` and `at most` are inclusive. Unknown required attributes are excluded. Generic cotton and linen include blends that explicitly contain those words. Wedding and not-too-flashy are ranking preferences, not hard filters. All qualifying results are printed. The program reads the catalog snapshot and cannot reserve or update stock.
+[DECISIONS.md](DECISIONS.md) explains the flow, design choices, and what I would improve first. Keep the assignment private if you share it for review.

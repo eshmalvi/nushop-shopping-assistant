@@ -2,12 +2,9 @@ package com.nushop.assistant;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.ByteArrayOutputStream;
-import java.io.PrintStream;
-import java.nio.charset.StandardCharsets;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.boot.DefaultApplicationArguments;
 import org.springframework.boot.test.context.SpringBootTest;
 
 @SpringBootTest
@@ -15,19 +12,15 @@ class EvaluationRunnerTest {
     @Autowired EvaluationRunner evaluation;
 
     @Test
-    void runsTheRawMessageEvaluationAndPrintsSeparateMetrics() throws Exception {
-        PrintStream original = System.out;
-        ByteArrayOutputStream output = new ByteArrayOutputStream();
-        try (PrintStream capture = new PrintStream(output, true, StandardCharsets.UTF_8)) {
-            System.setOut(capture);
-            evaluation.run(new DefaultApplicationArguments("--eval"));
-        } finally {
-            System.setOut(original);
-        }
-        String report = output.toString(StandardCharsets.UTF_8);
-        assertTrue(report.contains("Generated product queries: 60"));
-        assertTrue(report.contains("Wrong returned variant occurrences:"));
-        assertTrue(report.contains("Missed variant occurrences:"));
-        assertTrue(report.contains("Help answer and citation checks:"));
+    void generatedQueriesAndPolicyChecksPassTheRegressionGate() throws Exception {
+        String report = evaluation.report();
+        List<String> expected = List.of("Product queries: 122", "Expected matching variant occurrences: 467",
+                "Wrong returned variant occurrences: 0",
+                "Missed variant occurrences: 0", "Incorrect price, stock or output rows: 0",
+                "Incorrect no-match replies: 0", "Non-empty replies where none qualify: 0",
+                "Empty results not stated plainly: 0", "Parser refusals: 0",
+                "Cheapest-first ordering errors: 0", "Help answer and citation checks: 8/8",
+                "Unsupported help abstentions: 6/6");
+        for (String line : expected) assertTrue(report.lines().anyMatch(line::equals), () -> report);
     }
 }
