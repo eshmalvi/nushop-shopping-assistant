@@ -6,7 +6,8 @@ public final class AssistantConstants {
     public static final String EMPTY_MESSAGE = "Please provide a message.";
     public static final String PRODUCT_REFERENCE = "Which product do you mean? Tell me the product name or what you are looking for.";
     public static final String UNREADABLE_NUMBER = "I cannot read that number. Please clarify.";
-    public static final String CLOTHING_REQUEST = "Please tell me what kind of clothing you are looking for.";
+    public static final String CLOTHING_REQUEST = "Please tell me what you are looking for: shirts, trousers, kurtas or dresses, "
+            + "with any colour, size or budget. I can also answer delivery, returns and payment questions.";
     public static final String NO_MATCH = "No in-stock variants match all stated constraints.";
     public static final String EMPTY_INTENT = "Intent: clarification (empty message)";
     public static final String HELP_INTENT = "Intent: help";

@@ -39,10 +39,12 @@ import static com.nushop.assistant.constants.ProductParsingConstants.PATTERN_PAT
 import static com.nushop.assistant.constants.ProductParsingConstants.REQUEST_PREFIX_PATTERN;
 import static com.nushop.assistant.constants.ProductParsingConstants.RUPEES_PATTERN;
 import static com.nushop.assistant.constants.ProductParsingConstants.SIZE_PATTERN;
+import static com.nushop.assistant.constants.ProductParsingConstants.SIZE_WORDS;
 import static com.nushop.assistant.constants.ProductParsingConstants.SLEEVELESS;
 import static com.nushop.assistant.constants.ProductParsingConstants.SLEEVE_PATTERN;
 import static com.nushop.assistant.constants.ProductParsingConstants.SLEEVE_WORD_SEPARATOR;
 import static com.nushop.assistant.constants.ProductParsingConstants.THOUSANDS_SEPARATOR_PATTERN;
+import static com.nushop.assistant.constants.ProductParsingConstants.TRAILING_WAIST_PATTERN;
 import static com.nushop.assistant.constants.ProductParsingConstants.UNDERSTATED_TERMS;
 import static com.nushop.assistant.constants.ProductParsingConstants.WAIST_PATTERN;
 import static com.nushop.assistant.constants.ProductParsingConstants.WHOLE_TERM_PATTERNS;
@@ -207,6 +209,12 @@ public class ProductQueryParser {
             query.waist = Integer.parseInt(explicitWaist.group(1));
             remainingText = explicitWaist.replaceFirst(SPACE);
         }
+        // Not when another number follows, so "34 waist 32 inseam" is flagged rather than guessed.
+        Matcher trailingWaist = TRAILING_WAIST_PATTERN.matcher(remainingText);
+        if (query.waist == null && trailingWaist.find()) {
+            query.waist = Integer.parseInt(trailingWaist.group(1));
+            remainingText = trailingWaist.replaceFirst(SPACE);
+        }
         Matcher explicitInseam = INSEAM_PATTERN.matcher(remainingText);
         if (query.inseam == null && explicitInseam.find()) {
             query.inseam = Integer.parseInt(explicitInseam.group(1));
@@ -214,7 +222,7 @@ public class ProductQueryParser {
         }
         Matcher letterSize = SIZE_PATTERN.matcher(remainingText);
         if (letterSize.find()) {
-            query.size = letterSize.group(1).toUpperCase(Locale.ROOT);
+            query.size = SIZE_WORDS.getOrDefault(letterSize.group(1), letterSize.group(1).toUpperCase(Locale.ROOT));
             remainingText = letterSize.replaceFirst(SPACE);
         }
         if (isTrouserQuery && query.waist == null) {

@@ -52,13 +52,17 @@ public final class ProductParsingConstants {
     public static final Pattern FIT_PATTERN = Pattern.compile("\\b(slim|relaxed|regular|tapered|straight)(?:[ -]+fit)?\\b");
     public static final Pattern PATTERN_PATTERN = Pattern.compile("\\b(striped|checked|printed|solid)\\b");
     public static final Pattern DIMENSIONS_PATTERN = Pattern.compile("\\b(?:size\\s*)?(\\d+)\\s*[x×]\\s*(\\d+)\\b");
-    public static final Pattern WAIST_PATTERN = Pattern.compile("\\b(?:waist\\s*|w)(\\d+)\\b");
+    public static final Pattern WAIST_PATTERN = Pattern.compile("\\b(?:waist\\s*(?:size\\s*)?|w)(\\d+)\\b");
+    public static final Pattern TRAILING_WAIST_PATTERN = Pattern.compile("\\b(\\d+)\\s*(?:inch(?:es)?\\s*)?waist\\b(?!\\s*\\d)");
     public static final Pattern INSEAM_PATTERN = Pattern.compile("\\binseam\\s*(\\d+)\\b");
-    public static final Pattern SIZE_PATTERN = Pattern.compile("\\b(?:size\\s*)?(xxl|xl|xs|s|m|l)\\b");
+    public static final Pattern SIZE_PATTERN = Pattern.compile("\\b(?:size\\s*)?(extra large|extra small|xxl|xl|xs|small|medium|large|s|m|l)\\b");
+    public static final Map<String, String> SIZE_WORDS = Map.of("extra small", "XS", "small", "S", "medium", "M",
+            "large", "L", "extra large", "XL");
     public static final Pattern BARE_WAIST_PATTERN = Pattern.compile("\\b(?:size\\s*|in\\s+)(\\d+)\\b");
     public static final Pattern FILLER_WORDS_PATTERN = Pattern.compile("\\b(show|find|give|me|a|an|the|some|something|any|i|want|need|looking|for|"
             + "please|in|with|and|but|is|available|buy|buyable|stock|instock|only|ones|one|item|items|clothes|"
-            + "clothing|products?|sort|by|price|from|to)\\b");
+            + "clothing|products?|sort|by|price|from|to|then|actually|also|instead|now|just|ok|okay|hi|hello|hey|"
+            + "thanks|thank|do|you|your|have|got|can|could|would|like|get|see|sell|there|are|what|how|about|all)\\b");
     public static final Pattern NON_ALPHANUMERIC_PATTERN = Pattern.compile("[^a-z0-9]+");
 
     public static final Map<String, Pattern> CONTAINS_TERM_PATTERNS = compileTerms(CONTAINS_WORD_PREFIX_REGEX, CONTAINS_WORD_SUFFIX_REGEX);
