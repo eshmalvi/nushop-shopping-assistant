@@ -1,5 +1,7 @@
 package com.nushop.assistant.constants;
 
+import java.util.regex.Pattern;
+
 public final class AssistantConstants {
     public static final String EMPTY_MESSAGE = "Please provide a message.";
     public static final String PRODUCT_REFERENCE = "Which product do you mean? Tell me the product name or what you are looking for.";
@@ -20,8 +22,8 @@ public final class AssistantConstants {
     public static final String PRODUCT_SEARCH_INTENT = "product search";
     public static final String EXPLANATION_FORMAT = "Intent: %s\nFilters: %s\nPreferences: %s";
     public static final String UNRECOGNIZED_FORMAT = "\nUnrecognized: %s";
-    public static final String PRODUCT_PRONOUN_REGEX = ".*\\b(?:this|that|it)\\b.*";
-    public static final String AVAILABILITY_REGEX = ".*\\b(?:available|in stock)\\b.*";
+    public static final Pattern PRODUCT_PRONOUN_PATTERN = Pattern.compile(".*\\b(?:this|that|it)\\b.*");
+    public static final Pattern AVAILABILITY_PATTERN = Pattern.compile(".*\\b(?:available|in stock)\\b.*");
     public static final String FIELD_SEPARATOR = " | ";
     public static final String COLOR_FIELD = FIELD_SEPARATOR + "color=";
     public static final String SIZE_FIELD = FIELD_SEPARATOR + "size=";

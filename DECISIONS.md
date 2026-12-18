@@ -12,14 +12,14 @@ The first six examples illustrate the boundary. Navy shirt needs color, size, an
 ## How it works
 
 1. `CatalogLoader` imports the supplied JSON into H2 at startup. It does not edit the input.
-2. `ShoppingAssistant` routes the message. `ProductQueryParser` turns product wording into filters and preferences. `ProductSearchService` reads in-stock rows, checks every filter on the same row, then sorts the matches. The CLI shows the actual SKU, price, and stock.
+2. `ShoppingAssistant` routes the message. `ProductQueryParser` turns product wording into filters and preferences. `ProductSearchService` loads in-stock rows once after import, checks every filter against that read-only snapshot, then sorts the matches. The CLI shows the actual SKU, price, and stock.
 3. For help questions, `HelpArticleLoader` reads current Markdown articles. `HelpService` selects sections with rules and returns their text with citations. It does not have order or refund status. `--eval` calls the same assistant and compares the result with a scan of the raw JSON or a hand-checked policy case.
 
 ## Why these pieces
 
 I chose Java and Spring Boot with H2 so the app runs without a separate database server. The **Repository** (`VariantRepository`) owns H2 access. `ShoppingAssistant` is the **Facade** used by both CLI and eval. Java's `Comparator` is the ranking **Strategy**: change the ordering after filtering without changing what matches. No custom strategy framework is needed.
 
-At this catalog size a scan over in-stock rows is enough. I chose a small rule-based parser over a hosted or local model so the app is reproducible and needs no keys or quotas. A model could interpret more varied wording but should propose filters, not decide whether a variant qualifies. Help uses exact section text rather than generating claims. Indexing only `current` articles keeps the old 14-day return policy out; the current policy says 10 days.
+At this catalog size a scan over in-stock rows is enough. A load-once snapshot avoids repeated JPA reads without introducing an inverted index or duplicating the matching rules. Fixed query and help regexes are compiled once and reused with request-local matchers. Startup order is catalog import, search snapshot, CLI, then eval. I chose a small rule-based parser over a hosted or local model so the app is reproducible and needs no keys or quotas. A model could interpret more varied wording but should propose filters, not decide whether a variant qualifies. Help uses exact section text rather than generating claims. Indexing only `current` articles keeps the old 14-day return policy out; the current policy says 10 days.
 
 ## Trade-offs
 
@@ -27,7 +27,7 @@ I prefer a missed sale to a wrong size, price, or claim about stock. The trade-o
 
 ## Where it breaks
 
-Unseen shorthand, typos, Hinglish, and compound help requests can fail. Keyword routing can select a relevant help section without fully answering the question. I deliberately skipped multi-turn context, live inventory and order lookup, and a web UI. The app reads a snapshot loaded before any query runs. There are no stock writes or shared shopper state, so search needs no custom locking. Checkout would need an atomic conditional update to avoid selling the last unit twice.
+Unseen shorthand, typos, Hinglish, and compound help requests can fail. Keyword routing can select a relevant help section without fully answering the question. I deliberately skipped multi-turn context, live inventory and order lookup, and a web UI. The app reads a snapshot loaded before any query runs; input changes require a restart. The snapshot list cannot be structurally changed, while its JPA rows remain mutable objects that this app only reads. There are no stock writes or shared shopper state, so search needs no custom locking. Checkout would need an atomic conditional update to avoid selling the last unit twice.
 
 Monitor wrong variant and price incidents first. Then track false no-matches, parser refusals, unsupported help requests, and citation errors. Review samples of real messages against both the expected catalog rows and the actual answer text.
 

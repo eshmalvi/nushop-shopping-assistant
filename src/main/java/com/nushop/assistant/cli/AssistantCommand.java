@@ -18,7 +18,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-@Order(2)
+@Order(3)
 public class AssistantCommand implements ApplicationRunner {
     private final ShoppingAssistant assistant;
 

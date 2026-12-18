@@ -2,10 +2,10 @@ package com.nushop.assistant.product;
 
 import static com.nushop.assistant.constants.ProductConstants.BEADED;
 import static com.nushop.assistant.constants.ProductConstants.COTTON;
-import static com.nushop.assistant.constants.ProductConstants.COTTON_WORD_REGEX;
+import static com.nushop.assistant.constants.ProductConstants.COTTON_WORD_PATTERN;
 import static com.nushop.assistant.constants.ProductConstants.FESTIVE;
 import static com.nushop.assistant.constants.ProductConstants.LINEN;
-import static com.nushop.assistant.constants.ProductConstants.LINEN_WORD_REGEX;
+import static com.nushop.assistant.constants.ProductConstants.LINEN_WORD_PATTERN;
 import static com.nushop.assistant.constants.ProductConstants.SEQUIN;
 import static com.nushop.assistant.constants.ProductConstants.WEDDING;
 
@@ -13,17 +13,27 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import lombok.RequiredArgsConstructor;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Service;
 
 @Service
 @RequiredArgsConstructor
-public class ProductSearchService {
+@Order(2)
+public class ProductSearchService implements ApplicationRunner {
     private final VariantRepository repository;
+    private List<Variant> inStockVariants = List.of();
+
+    @Override
+    public void run(ApplicationArguments args) {
+        inStockVariants = List.copyOf(repository.findByStockGreaterThan(0));
+    }
 
     public List<Variant> search(ProductQuery query) {
         List<Variant> matches = new ArrayList<>();
         if (query.unsupported != null) return matches;
-        for (Variant variant : repository.findByStockGreaterThan(0)) {
+        for (Variant variant : inStockVariants) {
             if (matches(variant, query)) matches.add(variant);
         }
         Comparator<Variant> order = Comparator.comparing((Variant variant) -> variant.sku).thenComparing(variant -> variant.productId);
@@ -65,8 +75,8 @@ public class ProductSearchService {
 
     private boolean hasMaterial(String actual, String expected) {
         return actual != null && (actual.equalsIgnoreCase(expected)
-                || (expected.equals(COTTON) && actual.toLowerCase().matches(COTTON_WORD_REGEX))
-                || (expected.equals(LINEN) && actual.toLowerCase().matches(LINEN_WORD_REGEX)));
+                || (expected.equals(COTTON) && COTTON_WORD_PATTERN.matcher(actual.toLowerCase()).matches())
+                || (expected.equals(LINEN) && LINEN_WORD_PATTERN.matcher(actual.toLowerCase()).matches()));
     }
 
     private int preferenceScore(Variant variant, ProductQuery query) {

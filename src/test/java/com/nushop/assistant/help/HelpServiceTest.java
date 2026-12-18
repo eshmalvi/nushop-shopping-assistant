@@ -75,10 +75,13 @@ import static com.nushop.assistant.constants.HelpServiceTestConstants.UNKNOWN_OR
 import static com.nushop.assistant.constants.HelpServiceTestConstants.UNKNOWN_POLICY;
 import static com.nushop.assistant.constants.HelpServiceTestConstants.UNWORN_REQUIREMENT;
 import static com.nushop.assistant.constants.HelpServiceTestConstants.WORN_RETURN_QUERY;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.nushop.assistant.ShoppingAssistant;
+import java.util.List;
+import java.util.stream.IntStream;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -86,6 +89,20 @@ import org.springframework.boot.test.context.SpringBootTest;
 @SpringBootTest
 class HelpServiceTest {
     @Autowired ShoppingAssistant assistant;
+
+    @Test
+    void sharedPatternsAndCatalogRemainStableAcrossParallelRequests() {
+        List<String> messages = List.of(NAVY_SHIRT_QUERY, COTTON_KURTA_QUERY, RETURN_WINDOW_QUERY,
+                FREE_DELIVERY_QUERY, MY_REFUND_QUERY, COLOR_EXCHANGE_QUERY, REFUND_STATUS_QUERY);
+        List<String> answers = messages.stream().map(assistant::answer).toList();
+        List<String> explanations = messages.stream().map(assistant::explain).toList();
+
+        IntStream.range(0, 140).parallel().forEach(index -> {
+            int position = index % messages.size();
+            assertEquals(answers.get(position), assistant.answer(messages.get(position)));
+            assertEquals(explanations.get(position), assistant.explain(messages.get(position)));
+        });
+    }
 
     @Test
     void currentReturnPolicyHasSectionCitation() {

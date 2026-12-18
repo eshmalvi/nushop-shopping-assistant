@@ -82,13 +82,11 @@ import static com.nushop.assistant.constants.HelpQueryConstants.TROUSER_TERMS;
 import static com.nushop.assistant.constants.HelpQueryConstants.UNSUPPORTED_EXCHANGE_TERMS;
 import static com.nushop.assistant.constants.HelpQueryConstants.UNSUPPORTED_PAYMENT_TERMS;
 import static com.nushop.assistant.constants.HelpQueryConstants.UNSUPPORTED_RETURN_TERMS;
-import static com.nushop.assistant.constants.HelpQueryConstants.WHOLE_WORD_PREFIX_REGEX;
-import static com.nushop.assistant.constants.HelpQueryConstants.WHOLE_WORD_SUFFIX_REGEX;
-import static com.nushop.assistant.constants.TextConstants.APOSTROPHES_REGEX;
+import static com.nushop.assistant.constants.TextConstants.APOSTROPHES_PATTERN;
 import static com.nushop.assistant.constants.TextConstants.EMPTY_TEXT;
 import static com.nushop.assistant.constants.TextConstants.PARAGRAPH_BREAK;
 import static com.nushop.assistant.constants.TextConstants.SPACE;
-import static com.nushop.assistant.constants.TextConstants.WHITESPACE_REGEX;
+import static com.nushop.assistant.constants.TextConstants.WHITESPACE_PATTERN;
 
 import java.io.IOException;
 import java.util.ArrayList;
@@ -255,11 +253,12 @@ public class HelpService {
     }
 
     private String normalize(String text) {
-        return text.toLowerCase(Locale.ROOT).replaceAll(APOSTROPHES_REGEX, EMPTY_TEXT).replaceAll(WHITESPACE_REGEX, SPACE).trim();
+        String normalized = APOSTROPHES_PATTERN.matcher(text.toLowerCase(Locale.ROOT)).replaceAll(EMPTY_TEXT);
+        return WHITESPACE_PATTERN.matcher(normalized).replaceAll(SPACE).trim();
     }
 
-    private boolean has(String text, String words) {
-        return Pattern.compile(WHOLE_WORD_PREFIX_REGEX + words + WHOLE_WORD_SUFFIX_REGEX).matcher(text).find();
+    private boolean has(String text, Pattern words) {
+        return words.matcher(text).find();
     }
 
     private String unknown() {

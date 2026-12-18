@@ -14,6 +14,8 @@ import static com.nushop.assistant.constants.ProductSearchTestConstants.EMBROIDE
 import static com.nushop.assistant.constants.ProductSearchTestConstants.EXCLUDED_EMBROIDERY_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.NORMALIZED_OFF_WHITE_COLOR;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.UNKNOWN_BUTTON_REQUIREMENT_QUERY;
+import static com.nushop.assistant.constants.ProductConstants.COLORS;
+import static com.nushop.assistant.constants.ProductConstants.MATERIALS;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -22,6 +24,20 @@ import org.junit.jupiter.api.Test;
 
 class ProductQueryParserTest {
     private final ProductQueryParser parser = new ProductQueryParser();
+
+    @Test
+    void compiledVocabularyKeepsLongestFirstColorAndMaterialMatches() {
+        for (String color : COLORS) {
+            ProductQuery query = parser.parse(color);
+            assertNull(query.unsupported);
+            assertEquals(color, query.color);
+        }
+        for (String material : MATERIALS) {
+            ProductQuery query = parser.parse(material);
+            assertNull(query.unsupported);
+            assertEquals(material, query.material);
+        }
+    }
 
     @Test
     void extractsPriceSizeColorAndRankingFromOneMessage() {

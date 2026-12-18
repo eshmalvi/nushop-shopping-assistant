@@ -1,6 +1,7 @@
 package com.nushop.assistant.constants;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 public final class ProductConstants {
     public static final String SHIRTS = "shirts";
@@ -74,8 +75,8 @@ public final class ProductConstants {
     public static final String WORD_BOUNDARY_REGEX = "\\b";
     public static final String CONTAINS_WORD_PREFIX_REGEX = ".*" + WORD_BOUNDARY_REGEX;
     public static final String CONTAINS_WORD_SUFFIX_REGEX = WORD_BOUNDARY_REGEX + ".*";
-    public static final String COTTON_WORD_REGEX = CONTAINS_WORD_PREFIX_REGEX + COTTON + CONTAINS_WORD_SUFFIX_REGEX;
-    public static final String LINEN_WORD_REGEX = CONTAINS_WORD_PREFIX_REGEX + LINEN + CONTAINS_WORD_SUFFIX_REGEX;
+    public static final Pattern COTTON_WORD_PATTERN = Pattern.compile(CONTAINS_WORD_PREFIX_REGEX + COTTON + CONTAINS_WORD_SUFFIX_REGEX);
+    public static final Pattern LINEN_WORD_PATTERN = Pattern.compile(CONTAINS_WORD_PREFIX_REGEX + LINEN + CONTAINS_WORD_SUFFIX_REGEX);
     public static final String PRICE_FILTER_FORMAT = PRICE + " %s %s";
     public static final String ATTRIBUTE_FILTER_FORMAT = "%s=%s";
     public static final String LESS_THAN = "<";

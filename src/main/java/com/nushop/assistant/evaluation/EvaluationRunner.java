@@ -68,7 +68,7 @@ import org.springframework.stereotype.Component;
 
 @Component
 @RequiredArgsConstructor
-@Order(3)
+@Order(4)
 public class EvaluationRunner implements ApplicationRunner {
     private final ShoppingAssistant assistant;
     private final ObjectMapper objectMapper;

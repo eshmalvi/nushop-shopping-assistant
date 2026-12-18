@@ -65,6 +65,12 @@ The report lists failing cases separately. `mvn verify` also runs these checks a
 The tests follow the same feature packages under `src/test/java`. Their fixtures live in the
 test source tree’s `constants` package, separate from the values used by the application.
 
+## Search performance
+
+After the catalog import, `ProductSearchService` loads the in-stock variants once into a read-only list. Each query scans that snapshot, applies every hard filter, then ranks all matches. It does not reload the same rows through JPA for each request. Fixed parser, help, availability, and material regexes are compiled once; each match uses a new `Matcher`.
+
+This is a process-local catalog snapshot, not live inventory. Restart the app to load changed input data. No inverted index or external cache is needed for 537 variants. Fresh CLI launches still pay Spring Boot, H2, and catalog-import startup costs.
+
 ## Known limits
 
 - Search handles a small English vocabulary. Unrecognized constraints get a clarification instead of being dropped. Typos, Hinglish, and multi-turn context are out of scope. “Is this available in XL?” asks which product the shopper means.

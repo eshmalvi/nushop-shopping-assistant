@@ -1,6 +1,6 @@
 package com.nushop.assistant;
 
-import static com.nushop.assistant.constants.AssistantConstants.AVAILABILITY_REGEX;
+import static com.nushop.assistant.constants.AssistantConstants.AVAILABILITY_PATTERN;
 import static com.nushop.assistant.constants.AssistantConstants.CLARIFICATION_INTENT;
 import static com.nushop.assistant.constants.AssistantConstants.CLOTHING_REQUEST;
 import static com.nushop.assistant.constants.AssistantConstants.COLOR_FIELD;
@@ -13,7 +13,7 @@ import static com.nushop.assistant.constants.AssistantConstants.INSEAM_FIELD;
 import static com.nushop.assistant.constants.AssistantConstants.NO_MATCH;
 import static com.nushop.assistant.constants.AssistantConstants.NUMBER_INTENT;
 import static com.nushop.assistant.constants.AssistantConstants.PRICE_FIELD;
-import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_PRONOUN_REGEX;
+import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_PRONOUN_PATTERN;
 import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_REFERENCE;
 import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_REFERENCE_INTENT;
 import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_SEARCH_INTENT;
@@ -90,7 +90,7 @@ public class ShoppingAssistant {
 
     private boolean needsProductReference(String message) {
         String text = message.toLowerCase(Locale.ROOT);
-        return text.matches(PRODUCT_PRONOUN_REGEX) && text.matches(AVAILABILITY_REGEX);
+        return PRODUCT_PRONOUN_PATTERN.matcher(text).matches() && AVAILABILITY_PATTERN.matcher(text).matches();
     }
 
     private void appendVariant(StringBuilder answer, Variant variant) {
