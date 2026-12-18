@@ -1,6 +1,16 @@
 package com.nushop.assistant.constants;
 
-import static com.nushop.assistant.constants.ProductConstants.*;
+import static com.nushop.assistant.constants.ProductConstants.AT_LEAST;
+import static com.nushop.assistant.constants.ProductConstants.AT_MOST;
+import static com.nushop.assistant.constants.ProductConstants.BEADED;
+import static com.nushop.assistant.constants.ProductConstants.FESTIVE;
+import static com.nushop.assistant.constants.ProductConstants.MAX;
+import static com.nushop.assistant.constants.ProductConstants.MAXIMUM;
+import static com.nushop.assistant.constants.ProductConstants.MIN;
+import static com.nushop.assistant.constants.ProductConstants.MINIMUM;
+import static com.nushop.assistant.constants.ProductConstants.SEQUIN;
+import static com.nushop.assistant.constants.ProductConstants.UP_TO;
+import static com.nushop.assistant.constants.ProductConstants.WITHIN;
 
 public final class ProductParsingConstants {
     public static final String THOUSANDS_SEPARATOR_REGEX = "(?<=\\d),(?=\\d)";

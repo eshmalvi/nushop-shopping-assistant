@@ -1,6 +1,8 @@
 package com.nushop.assistant.cli;
 
-import static com.nushop.assistant.constants.AssistantConstants.*;
+import static com.nushop.assistant.constants.AssistantConstants.INVALID_CLI_MESSAGE;
+import static com.nushop.assistant.constants.AssistantConstants.MESSAGE_OPTION;
+import static com.nushop.assistant.constants.AssistantConstants.PARSE_OPTION;
 
 import com.nushop.assistant.ShoppingAssistant;
 import java.io.BufferedReader;

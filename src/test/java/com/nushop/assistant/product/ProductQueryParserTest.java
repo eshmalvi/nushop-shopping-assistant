@@ -1,8 +1,22 @@
 package com.nushop.assistant.product;
 
-import static com.nushop.assistant.constants.ProductQueryParserTestConstants.*;
-import static com.nushop.assistant.constants.ProductSearchTestConstants.*;
-import static org.junit.jupiter.api.Assertions.*;
+import static com.nushop.assistant.constants.ProductQueryParserTestConstants.COMBINED_FILTERS_QUERY;
+import static com.nushop.assistant.constants.ProductQueryParserTestConstants.SHIRT_WITH_NUMERIC_SIZE_QUERY;
+import static com.nushop.assistant.constants.ProductQueryParserTestConstants.TROUSER_CATEGORY;
+import static com.nushop.assistant.constants.ProductQueryParserTestConstants.UNRECOGNIZED_BUTTON_REQUIREMENT;
+import static com.nushop.assistant.constants.ProductQueryParserTestConstants.UNRECOGNIZED_NUMERIC_SIZE;
+import static com.nushop.assistant.constants.ProductQueryParserTestConstants.UNRECOGNIZED_PRICE_LIMIT;
+import static com.nushop.assistant.constants.ProductQueryParserTestConstants.UNRECOGNIZED_WAIST;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.CHEAPEST_FORMAL_TROUSERS_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.CONFLICTING_PRICE_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.CONFLICTING_WAIST_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.EMBROIDERED_DECORATION;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.EXCLUDED_EMBROIDERY_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.NORMALIZED_OFF_WHITE_COLOR;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.UNKNOWN_BUTTON_REQUIREMENT_QUERY;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;
 

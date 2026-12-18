@@ -1,6 +1,26 @@
 package com.nushop.assistant.product;
 
-import static com.nushop.assistant.constants.ProductConstants.*;
+import static com.nushop.assistant.constants.ProductConstants.ATTRIBUTE_FILTER_FORMAT;
+import static com.nushop.assistant.constants.ProductConstants.AT_LEAST_OPERATOR;
+import static com.nushop.assistant.constants.ProductConstants.AT_MOST_OPERATOR;
+import static com.nushop.assistant.constants.ProductConstants.CATEGORY;
+import static com.nushop.assistant.constants.ProductConstants.COLOR;
+import static com.nushop.assistant.constants.ProductConstants.DECORATION;
+import static com.nushop.assistant.constants.ProductConstants.EXCLUDED_DECORATION;
+import static com.nushop.assistant.constants.ProductConstants.FIT;
+import static com.nushop.assistant.constants.ProductConstants.GREATER_THAN;
+import static com.nushop.assistant.constants.ProductConstants.INSEAM;
+import static com.nushop.assistant.constants.ProductConstants.LESS_THAN;
+import static com.nushop.assistant.constants.ProductConstants.LOWER_PRICE_FIRST;
+import static com.nushop.assistant.constants.ProductConstants.MATERIAL;
+import static com.nushop.assistant.constants.ProductConstants.NOT_TOO_FLASHY;
+import static com.nushop.assistant.constants.ProductConstants.OCCASION;
+import static com.nushop.assistant.constants.ProductConstants.PATTERN;
+import static com.nushop.assistant.constants.ProductConstants.PRICE_FILTER_FORMAT;
+import static com.nushop.assistant.constants.ProductConstants.SIZE;
+import static com.nushop.assistant.constants.ProductConstants.SLEEVE;
+import static com.nushop.assistant.constants.ProductConstants.WAIST;
+import static com.nushop.assistant.constants.ProductConstants.WEDDING_OR_FESTIVE;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -1,6 +1,13 @@
 package com.nushop.assistant.product;
 
-import static com.nushop.assistant.constants.ProductConstants.*;
+import static com.nushop.assistant.constants.ProductConstants.BEADED;
+import static com.nushop.assistant.constants.ProductConstants.COTTON;
+import static com.nushop.assistant.constants.ProductConstants.COTTON_WORD_REGEX;
+import static com.nushop.assistant.constants.ProductConstants.FESTIVE;
+import static com.nushop.assistant.constants.ProductConstants.LINEN;
+import static com.nushop.assistant.constants.ProductConstants.LINEN_WORD_REGEX;
+import static com.nushop.assistant.constants.ProductConstants.SEQUIN;
+import static com.nushop.assistant.constants.ProductConstants.WEDDING;
 
 import java.util.ArrayList;
 import java.util.Comparator;

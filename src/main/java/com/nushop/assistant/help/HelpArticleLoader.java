@@ -1,7 +1,22 @@
 package com.nushop.assistant.help;
 
-import static com.nushop.assistant.constants.HelpConstants.*;
-import static com.nushop.assistant.constants.TextConstants.*;
+import static com.nushop.assistant.constants.HelpConstants.ANCHOR_WORD_SEPARATOR;
+import static com.nushop.assistant.constants.HelpConstants.ARTICLE_ID_KEY;
+import static com.nushop.assistant.constants.HelpConstants.CURRENT_STATUS;
+import static com.nushop.assistant.constants.HelpConstants.FRONTMATTER_SEPARATOR_REGEX;
+import static com.nushop.assistant.constants.HelpConstants.HELP_ARTICLE_RESOURCES;
+import static com.nushop.assistant.constants.HelpConstants.METADATA_KEY_SEPARATOR;
+import static com.nushop.assistant.constants.HelpConstants.NON_ANCHOR_CHARACTER_REGEX;
+import static com.nushop.assistant.constants.HelpConstants.SECTION_HEADING_PREFIX;
+import static com.nushop.assistant.constants.HelpConstants.STATUS_KEY;
+import static com.nushop.assistant.constants.HelpConstants.TITLE_KEY;
+import static com.nushop.assistant.constants.HelpConstants.URL_ANCHOR_SEPARATOR;
+import static com.nushop.assistant.constants.HelpConstants.URL_KEY;
+import static com.nushop.assistant.constants.HelpConstants.VERSION_KEY;
+import static com.nushop.assistant.constants.TextConstants.EMPTY_TEXT;
+import static com.nushop.assistant.constants.TextConstants.LINE_BREAK;
+import static com.nushop.assistant.constants.TextConstants.LINE_BREAK_REGEX;
+import static com.nushop.assistant.constants.TextConstants.SPACE_CHARACTER;
 
 import java.io.IOException;
 import java.io.InputStream;

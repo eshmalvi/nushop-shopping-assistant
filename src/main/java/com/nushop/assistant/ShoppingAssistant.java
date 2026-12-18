@@ -1,6 +1,28 @@
 package com.nushop.assistant;
 
-import static com.nushop.assistant.constants.AssistantConstants.*;
+import static com.nushop.assistant.constants.AssistantConstants.AVAILABILITY_REGEX;
+import static com.nushop.assistant.constants.AssistantConstants.CLARIFICATION_INTENT;
+import static com.nushop.assistant.constants.AssistantConstants.CLOTHING_REQUEST;
+import static com.nushop.assistant.constants.AssistantConstants.COLOR_FIELD;
+import static com.nushop.assistant.constants.AssistantConstants.EMPTY_INTENT;
+import static com.nushop.assistant.constants.AssistantConstants.EMPTY_MESSAGE;
+import static com.nushop.assistant.constants.AssistantConstants.EXPLANATION_FORMAT;
+import static com.nushop.assistant.constants.AssistantConstants.FIELD_SEPARATOR;
+import static com.nushop.assistant.constants.AssistantConstants.HELP_INTENT;
+import static com.nushop.assistant.constants.AssistantConstants.INSEAM_FIELD;
+import static com.nushop.assistant.constants.AssistantConstants.NO_MATCH;
+import static com.nushop.assistant.constants.AssistantConstants.NUMBER_INTENT;
+import static com.nushop.assistant.constants.AssistantConstants.PRICE_FIELD;
+import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_PRONOUN_REGEX;
+import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_REFERENCE;
+import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_REFERENCE_INTENT;
+import static com.nushop.assistant.constants.AssistantConstants.PRODUCT_SEARCH_INTENT;
+import static com.nushop.assistant.constants.AssistantConstants.SIZE_FIELD;
+import static com.nushop.assistant.constants.AssistantConstants.STOCK_FIELD;
+import static com.nushop.assistant.constants.AssistantConstants.UNREADABLE_NUMBER;
+import static com.nushop.assistant.constants.AssistantConstants.UNRECOGNIZED_FORMAT;
+import static com.nushop.assistant.constants.AssistantConstants.UNSUPPORTED_QUERY_FORMAT;
+import static com.nushop.assistant.constants.AssistantConstants.WAIST_FIELD;
 import static com.nushop.assistant.constants.TextConstants.LINE_BREAK;
 
 import com.nushop.assistant.help.HelpService;

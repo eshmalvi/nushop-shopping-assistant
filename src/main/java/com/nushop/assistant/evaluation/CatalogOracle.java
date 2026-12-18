@@ -1,6 +1,29 @@
 package com.nushop.assistant.evaluation;
 
-import static com.nushop.assistant.constants.CatalogOracleConstants.*;
+import static com.nushop.assistant.constants.CatalogOracleConstants.ATTRIBUTES;
+import static com.nushop.assistant.constants.CatalogOracleConstants.CATALOG_PATH;
+import static com.nushop.assistant.constants.CatalogOracleConstants.CATEGORY_PATH;
+import static com.nushop.assistant.constants.CatalogOracleConstants.COLOR;
+import static com.nushop.assistant.constants.CatalogOracleConstants.COTTON;
+import static com.nushop.assistant.constants.CatalogOracleConstants.DUPLICATE_ROW_FORMAT;
+import static com.nushop.assistant.constants.CatalogOracleConstants.INSEAM;
+import static com.nushop.assistant.constants.CatalogOracleConstants.LEGACY_COTTON_REGEX;
+import static com.nushop.assistant.constants.CatalogOracleConstants.LEGACY_TITLE;
+import static com.nushop.assistant.constants.CatalogOracleConstants.LEGACY_WAIST_PREFIX;
+import static com.nushop.assistant.constants.CatalogOracleConstants.MATERIAL;
+import static com.nushop.assistant.constants.CatalogOracleConstants.OCCASION;
+import static com.nushop.assistant.constants.CatalogOracleConstants.OPTIONS;
+import static com.nushop.assistant.constants.CatalogOracleConstants.PRICE;
+import static com.nushop.assistant.constants.CatalogOracleConstants.PRODUCT_ID;
+import static com.nushop.assistant.constants.CatalogOracleConstants.ROW_KEY_SEPARATOR;
+import static com.nushop.assistant.constants.CatalogOracleConstants.SIZE;
+import static com.nushop.assistant.constants.CatalogOracleConstants.SKU;
+import static com.nushop.assistant.constants.CatalogOracleConstants.STOCK;
+import static com.nushop.assistant.constants.CatalogOracleConstants.TITLE;
+import static com.nushop.assistant.constants.CatalogOracleConstants.TITLE_CATEGORIES;
+import static com.nushop.assistant.constants.CatalogOracleConstants.VARIANTS;
+import static com.nushop.assistant.constants.CatalogOracleConstants.WAIST;
+import static com.nushop.assistant.constants.CatalogOracleConstants.WORK;
 import static com.nushop.assistant.constants.TextConstants.EMPTY_TEXT;
 import static com.nushop.assistant.constants.TextConstants.SPACE_CHARACTER;
 
