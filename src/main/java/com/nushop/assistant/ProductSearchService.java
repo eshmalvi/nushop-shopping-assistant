@@ -35,6 +35,8 @@ public class ProductSearchService {
         if (query.material != null && !hasMaterial(variant.material, query.material)) return false;
         if (query.occasion != null && !same(query.occasion, variant.occasion)) return false;
         if (query.sleeve != null && !same(query.sleeve, variant.sleeve)) return false;
+        if (query.fit != null && !same(query.fit, variant.fit)) return false;
+        if (query.pattern != null && !same(query.pattern, variant.pattern)) return false;
         if (query.waist != null && !query.waist.equals(variant.waist)) return false;
         if (query.inseam != null && !query.inseam.equals(variant.inseam)) return false;
         if (query.maxPrice != null && (variant.price > query.maxPrice

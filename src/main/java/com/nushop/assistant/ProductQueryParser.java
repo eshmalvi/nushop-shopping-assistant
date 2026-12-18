@@ -1,5 +1,6 @@
 package com.nushop.assistant;
 
+import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.springframework.stereotype.Component;
@@ -15,8 +16,10 @@ public class ProductQueryParser {
 
     public ProductQuery parse(String message) {
         ProductQuery query = new ProductQuery();
-        String text = message.toLowerCase().replaceAll("(?<=\\d),(?=\\d)", "");
-        text = text.replaceAll("[’']", "");
+        String text = message.toLowerCase(Locale.ROOT).replaceAll("(?<=\\d),(?=\\d)", "");
+        text = text.replaceAll("[’']", "").replaceAll("\\s+", " ").trim();
+        text = text.replaceFirst("^(?:i want to order|id like to buy|im looking for|can you show me)\\b", "");
+        text = text.replaceAll("\\bnavy[ -]blue\\b", "navy").replaceAll("\\boff-white\\b", "off white");
         text = text.replaceAll("\\brupees?\\b|\\brs\\.?\\s*|₹", " ");
 
         Matcher max = Pattern.compile("\\b(under|below|less than|up to|at most|within|maximum|max)\\s*(?:of\\s*)?(\\d+)\\b").matcher(text);
@@ -77,15 +80,25 @@ public class ProductQueryParser {
                 text = text.replaceAll("\\b" + material + "\\b", " ");
             }
         }
-        Matcher sleeve = Pattern.compile("\\b(half|full|sleeveless|three-quarter|puff)(?:\\s+sleeves?)?\\b").matcher(text);
+        Matcher sleeve = Pattern.compile("\\b(sleeveless|(half|full|three[- ]quarter|puff)[ -]+sleeves?)\\b").matcher(text);
         if (sleeve.find()) {
-            query.sleeve = sleeve.group(1);
+            query.sleeve = sleeve.group(2) == null ? "sleeveless" : sleeve.group(2).replace(' ', '-');
             text = sleeve.replaceFirst(" ");
         }
-        Matcher occasion = Pattern.compile("\\b(formal|casual|festive|office|party)\\b").matcher(text);
+        Matcher occasion = Pattern.compile("\\b(smart casual|formal|casual|festive|office|party|daily)\\b").matcher(text);
         if (occasion.find()) {
             query.occasion = occasion.group(1);
             text = occasion.replaceFirst(" ");
+        }
+        Matcher fit = Pattern.compile("\\b(slim|relaxed|regular|tapered|straight)(?:[ -]+fit)?\\b").matcher(text);
+        if (fit.find()) {
+            query.fit = fit.group(1);
+            text = fit.replaceFirst(" ");
+        }
+        Matcher pattern = Pattern.compile("\\b(striped|checked|printed|solid)\\b").matcher(text);
+        if (pattern.find()) {
+            query.pattern = pattern.group(1);
+            text = pattern.replaceFirst(" ");
         }
         Matcher waist = Pattern.compile("\\b(?:waist\\s*|w)(\\d+)\\b").matcher(text);
         if (waist.find()) {
@@ -99,7 +112,7 @@ public class ProductQueryParser {
         }
         Matcher size = Pattern.compile("\\b(?:size\\s*)?(xxl|xl|xs|s|m|l)\\b").matcher(text);
         if (size.find()) {
-            query.size = size.group(1).toUpperCase();
+            query.size = size.group(1).toUpperCase(Locale.ROOT);
             text = size.replaceFirst(" ");
         }
         if (query.category != null && query.category.equals("trousers") && query.waist == null) {

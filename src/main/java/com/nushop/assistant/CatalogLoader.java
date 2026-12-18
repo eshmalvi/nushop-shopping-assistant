@@ -54,6 +54,8 @@ public class CatalogLoader implements ApplicationRunner {
         variant.material = text(attributes, "material");
         variant.occasion = text(attributes, "occasion");
         variant.sleeve = text(attributes, "sleeve");
+        variant.fit = text(attributes, "fit");
+        variant.pattern = text(attributes, "pattern");
         variant.decoration = text(attributes, "work");
         if (variant.decoration == null) {
             variant.decoration = text(attributes, "embellishment");

@@ -20,6 +20,8 @@ public class Variant {
     String material;
     String occasion;
     String sleeve;
+    String fit;
+    String pattern;
     String decoration;
     String color;
     String size;

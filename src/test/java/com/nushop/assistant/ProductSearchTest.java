@@ -12,6 +12,7 @@ class ProductSearchTest {
     @Autowired VariantRepository repository;
     @Autowired ProductQueryParser parser;
     @Autowired ProductSearchService search;
+    @Autowired ShoppingAssistant assistant;
 
     @Test
     void importsEveryVariantEvenWhenSkusRepeat() {
@@ -74,8 +75,47 @@ class ProductSearchTest {
     void contractionsDoNotCreateSizes() {
         ProductQuery query = parser.parse("I'm looking for a navy shirt");
         assertNull(query.size);
-        assertNotNull(query.unsupported);
-        assertTrue(search.search(query).isEmpty());
+        assertNull(query.unsupported);
+        assertFalse(search.search(query).isEmpty());
+    }
+
+    @Test
+    void readsEverydayWordingWithoutDroppingTheHardFilters() {
+        ProductQuery query = parser.parse("I want to order a navy blue shirt in L below ₹2,000");
+        assertNull(query.unsupported);
+        List<Variant> variants = search.search(query);
+        assertFalse(variants.isEmpty());
+        for (Variant variant : variants) {
+            assertEquals("Navy", variant.color);
+            assertEquals("L", variant.size);
+            assertTrue(variant.price < 2000);
+        }
+        ProductQuery offWhite = parser.parse("I'm looking for an off-white kurta size L");
+        assertNull(offWhite.unsupported);
+        assertEquals("off white", offWhite.color);
+    }
+
+    @Test
+    void treatsFitAndPatternAsHardFilters() {
+        ProductQuery query = parser.parse("slim-fit striped shirts");
+        assertNull(query.unsupported);
+        List<Variant> variants = search.search(query);
+        assertFalse(variants.isEmpty());
+        for (Variant variant : variants) {
+            assertEquals("slim", variant.fit);
+            assertEquals("striped", variant.pattern);
+        }
+    }
+
+    @Test
+    void showsParsedIntentAndAsksForMissingProductContext() {
+        String parsed = assistant.explain("navy shirt in L under 1500");
+        assertTrue(parsed.contains("Intent: product search"));
+        assertTrue(parsed.contains("color=navy"));
+        assertTrue(parsed.contains("size=L"));
+        assertTrue(parsed.contains("price < 1500"));
+        assertEquals("Intent: help", assistant.explain("is delivery free"));
+        assertTrue(assistant.answer("is this available in XL").startsWith("Which product"));
     }
 
     @Test
