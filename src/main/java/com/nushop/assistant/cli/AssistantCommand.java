@@ -1,38 +1,37 @@
 package com.nushop.assistant.cli;
 
+import static com.nushop.assistant.AssistantConstants.*;
+
 import com.nushop.assistant.ShoppingAssistant;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 @Order(2)
 public class AssistantCommand implements ApplicationRunner {
     private final ShoppingAssistant assistant;
 
-    public AssistantCommand(ShoppingAssistant assistant) {
-        this.assistant = assistant;
-    }
-
     @Override
     public void run(ApplicationArguments args) throws IOException {
-        boolean parseOnly = args.containsOption("parse");
-        if (!args.containsOption("message")) {
-            if (parseOnly) {
-                BufferedReader input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
-                System.out.println(assistant.explain(input.readLine()));
-            }
+        boolean parseOnly = args.containsOption(PARSE_OPTION);
+        if (!args.containsOption(MESSAGE_OPTION) && !parseOnly) return;
+        if (!args.containsOption(MESSAGE_OPTION)) {
+            BufferedReader input = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8));
+            System.out.println(assistant.explain(input.readLine()));
             return;
         }
-        List<String> messages = args.getOptionValues("message");
+        List<String> messages = args.getOptionValues(MESSAGE_OPTION);
         if (messages == null || messages.size() != 1 || messages.get(0).isBlank()) {
-            System.out.println("Please provide one non-empty message with --message=...");
+            System.out.println(INVALID_CLI_MESSAGE);
             return;
         }
         String message = messages.get(0);

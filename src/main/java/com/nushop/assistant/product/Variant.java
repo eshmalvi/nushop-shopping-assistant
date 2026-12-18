@@ -5,8 +5,13 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
+import lombok.AccessLevel;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
 
 @Entity
+@Getter
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @Table(name = "variants")
 public class Variant {
     @Id
@@ -29,43 +34,4 @@ public class Variant {
     Integer inseam;
     int price;
     int stock;
-
-    protected Variant() {
-    }
-
-    public String getProductId() {
-        return productId;
-    }
-
-    public String getSku() {
-        return sku;
-    }
-
-    public String getTitle() {
-        return title;
-    }
-
-    public String getColor() {
-        return color;
-    }
-
-    public String getSize() {
-        return size;
-    }
-
-    public Integer getWaist() {
-        return waist;
-    }
-
-    public Integer getInseam() {
-        return inseam;
-    }
-
-    public int getPrice() {
-        return price;
-    }
-
-    public int getStock() {
-        return stock;
-    }
 }

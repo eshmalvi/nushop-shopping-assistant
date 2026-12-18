@@ -1,5 +1,7 @@
 package com.nushop.assistant;
 
+import static com.nushop.assistant.AssistantConstants.*;
+
 import com.nushop.assistant.help.HelpService;
 import com.nushop.assistant.product.ProductQuery;
 import com.nushop.assistant.product.ProductQueryParser;
@@ -7,40 +9,36 @@ import com.nushop.assistant.product.ProductSearchService;
 import com.nushop.assistant.product.Variant;
 import java.util.List;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class ShoppingAssistant {
     private final ProductQueryParser parser;
     private final ProductSearchService productSearch;
     private final HelpService help;
 
-    public ShoppingAssistant(ProductQueryParser parser, ProductSearchService productSearch, HelpService help) {
-        this.parser = parser;
-        this.productSearch = productSearch;
-        this.help = help;
-    }
-
     public String answer(String message) {
-        if (message == null || message.isBlank()) return "Please provide a message.";
+        if (message == null || message.isBlank()) return EMPTY_MESSAGE;
         if (help.handles(message)) return help.answer(message);
         if (needsProductReference(message)) {
-            return "Which product do you mean? Tell me the product name or what you are looking for.";
+            return PRODUCT_REFERENCE;
         }
         ProductQuery query;
         try {
             query = parser.parse(message);
         } catch (NumberFormatException e) {
-            return "I cannot read that number. Please clarify.";
+            return UNREADABLE_NUMBER;
         }
         if (query.getUnsupported() != null) {
             return "I cannot reliably interpret: " + query.getUnsupported() + ". Please clarify.";
         }
         if (query.getFilters().isEmpty() && query.getPreferences().isEmpty()) {
-            return "Please tell me what kind of clothing you are looking for.";
+            return CLOTHING_REQUEST;
         }
         List<Variant> matches = productSearch.search(query);
-        if (matches.isEmpty()) return "No in-stock variants match all stated constraints.";
+        if (matches.isEmpty()) return NO_MATCH;
         StringBuilder answer = new StringBuilder();
         for (Variant variant : matches) {
             appendVariant(answer, variant);
@@ -49,14 +47,14 @@ public class ShoppingAssistant {
     }
 
     public String explain(String message) {
-        if (message == null || message.isBlank()) return "Intent: clarification (empty message)";
-        if (help.handles(message)) return "Intent: help";
-        if (needsProductReference(message)) return "Intent: clarification (which product?)";
+        if (message == null || message.isBlank()) return EMPTY_INTENT;
+        if (help.handles(message)) return HELP_INTENT;
+        if (needsProductReference(message)) return PRODUCT_REFERENCE_INTENT;
         ProductQuery query;
         try {
             query = parser.parse(message);
         } catch (NumberFormatException e) {
-            return "Intent: clarification (unreadable number)";
+            return NUMBER_INTENT;
         }
         List<String> filters = query.getFilters();
         List<String> preferences = query.getPreferences();

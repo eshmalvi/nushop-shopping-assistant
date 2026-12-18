@@ -1,5 +1,7 @@
 package com.nushop.assistant.help;
 
+import static com.nushop.assistant.help.HelpConstants.*;
+
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
@@ -26,56 +28,78 @@ public class HelpService {
 
     public String answer(String message) {
         String text = normalize(message);
-        if (has(text, "refunds?") && has(text, "track(ing)?|status|did .* go through")) return unknown();
-        if (has(text, "track(ing)?|order status|where (is|s) my order|has my order (shipped|dispatched)")) {
-            return "I don't know your order status. Check My Orders or contact store support.";
+        return switch (topic(text)) {
+            case UNKNOWN -> unknown();
+            case ORDER_STATUS -> ORDER_STATUS_MESSAGE;
+            case COMPLAINT -> COMPLAINT_MESSAGE + cite(CONTACT_ARTICLE);
+            case PHONE_NUMBER -> PHONE_MESSAGE + cite(CONTACT_ARTICLE);
+            case CONTACT -> cite(CONTACT_ARTICLE);
+            case SIZE_GUIDE -> sizeGuide(text);
+            case CANCELLATION -> cancellation(text);
+            case DAMAGED -> cite(DAMAGED_ARTICLE, WHAT_TO_DO, WHAT_HAPPENS_NEXT);
+            case REFUND_TIMELINE -> refundTimeline(text);
+            case RETURNS -> returnsAndExchanges(text);
+            case COUPON -> coupon(text);
+            case COD -> cashOnDelivery(text);
+            case EMI -> cite(PAYMENT_ARTICLE, EMI_SECTION);
+            case PAYMENT -> cite(PAYMENT_ARTICLE, ACCEPTED_PAYMENTS);
+            case DELIVERY -> delivery(text);
+        };
+    }
+
+    private HelpTopic topic(String text) {
+        if (has(text, "refunds?") && has(text, "track(ing)?|status|did .* go through")) return HelpTopic.UNKNOWN;
+        if (has(text, "track(ing)?|order status|where (is|s) my order|has my order (shipped|dispatched)")) return HelpTopic.ORDER_STATUS;
+        if (has(text, "ship(ping)? to|deliver(y)? to|international|overseas|abroad|nepal")) return HelpTopic.UNKNOWN;
+        if (has(text, "rude|complaint|complain")) return HelpTopic.COMPLAINT;
+        if (has(text, "phone number|telephone number")) return HelpTopic.PHONE_NUMBER;
+        if (has(text, "contact|support|customer service")) return HelpTopic.CONTACT;
+        if (has(text, "size (guide|chart)")) return HelpTopic.SIZE_GUIDE;
+        if (has(text, "cancel(l?ing|l?ed|lation)?")) return HelpTopic.CANCELLATION;
+        if (has(text, "damaged|wrong item")) return HelpTopic.DAMAGED;
+        if (has(text, "refunds?") && has(text, "when|how long|time|days|reach|receive|card|bank account")) return HelpTopic.REFUND_TIMELINE;
+        if (has(text, "returns?|returning|exchang(e|es|ing)|swap|refunds?")) return HelpTopic.RETURNS;
+        if (has(text, "gift cards?|paypal|wallets?|bnpl|vouchers?|apple pay|google pay")) return HelpTopic.UNKNOWN;
+        if (has(text, "coupons?|promo codes?")) return HelpTopic.COUPON;
+        if (has(text, "cod|cash on delivery|pay on delivery")) return HelpTopic.COD;
+        if (has(text, "emi")) return HelpTopic.EMI;
+        if (has(text, "payment methods?|payment options?|how (can|do) i pay|upi|credit cards?|debit cards?|net banking")) return HelpTopic.PAYMENT;
+        if (has(text, "delivery|deliver|arrive|arrival|shipping")) return HelpTopic.DELIVERY;
+        return HelpTopic.UNKNOWN;
+    }
+
+    private String cancellation(String text) {
+        if (has(text, "after dispatch|already (shipped|dispatched)|once dispatched")) {
+            return cite(CANCELLATION_ARTICLE, AFTER_DISPATCH);
         }
-        if (has(text, "ship(ping)? to|deliver(y)? to|international|overseas|abroad|nepal")) return unknown();
-        if (has(text, "rude|complaint|complain")) {
-            return "I cannot investigate the incident here. Please contact store support.\n\n" + cite("HC-011");
+        if (has(text, "before dispatch|not (yet )?(shipped|dispatched)")) {
+            return cite(CANCELLATION_ARTICLE, BEFORE_DISPATCH);
         }
-        if (has(text, "phone number|telephone number")) {
-            return "The help article does not list a phone number. Here are the published support options:\n\n"
-                    + cite("HC-011");
+        return cite(CANCELLATION_ARTICLE, BEFORE_DISPATCH, AFTER_DISPATCH);
+    }
+
+    private String refundTimeline(String text) {
+        String policy = cite(REFUND_ARTICLE, AFTER_ITEM_RECEIVED, MONEY_REACHES_YOU);
+        return has(text, "my") ? REFUND_STATUS_MESSAGE + policy : policy;
+    }
+
+    private String coupon(String text) {
+        if (has(text, "give me|active|today|any (codes?|coupons?)|what (is|s) (the|a|your) (coupon|promo) code")) {
+            return unknown();
         }
-        if (has(text, "contact|support|customer service")) return cite("HC-011");
-        if (has(text, "size (guide|chart)")) return sizeGuide(text);
-        if (has(text, "cancel(l?ing|l?ed|lation)?")) {
-            if (has(text, "after dispatch|already (shipped|dispatched)|once dispatched")) {
-                return cite("HC-004", "After dispatch");
-            }
-            if (has(text, "before dispatch|not (yet )?(shipped|dispatched)")) {
-                return cite("HC-004", "Before dispatch");
-            }
-            return cite("HC-004", "Before dispatch", "After dispatch");
-        }
-        if (has(text, "damaged|wrong item")) return cite("HC-007", "What to do", "What happens next");
-        if (has(text, "refunds?") && has(text, "when|how long|time|days|reach|receive|card|bank account")) {
-            String policy = cite("HC-003", "After we receive the item", "When the money reaches you");
-            return has(text, "my") ? "I cannot see your refund status. General refund timelines:\n\n" + policy : policy;
-        }
-        if (has(text, "returns?|returning|exchang(e|es|ing)|swap|refunds?")) return returnsAndExchanges(text);
-        if (has(text, "gift cards?|paypal|wallets?|bnpl|vouchers?|apple pay|google pay")) return unknown();
-        if (has(text, "coupons?|promo codes?")) {
-            if (has(text, "give me|active|today|any (codes?|coupons?)|what (is|s) (the|a|your) (coupon|promo) code")) {
-                return unknown();
-            }
-            if (has(text, "sale|discounted|marked down")) return cite("HC-010", "Sale items");
-            return cite("HC-010", "Using a coupon");
-        }
-        if (has(text, "cod|cash on delivery|pay on delivery")) {
-            String policy = cite("HC-008");
-            if (has(text, "my pincode|for my order|in my area|pin ?code [0-9]+")) {
-                return "I cannot check whether your order or pincode is eligible. General policy:\n\n" + policy;
-            }
-            return policy;
-        }
-        if (has(text, "emi")) return cite("HC-006", "EMI");
-        if (has(text, "payment methods?|payment options?|how (can|do) i pay|upi|credit cards?|debit cards?|net banking")) {
-            return cite("HC-006", "What we accept");
-        }
-        if (has(text, "delivery|deliver|arrive|arrival|shipping")) return delivery(text);
-        return unknown();
+        if (has(text, "sale|discounted|marked down")) return cite(COUPON_ARTICLE, SALE_ITEMS);
+        return cite(COUPON_ARTICLE, USING_COUPON);
+    }
+
+    private String cashOnDelivery(String text) {
+        String policy = cite(COD_ARTICLE);
+        return has(text, "my pincode|for my order|in my area|pin ?code [0-9]+")
+                ? COD_ELIGIBILITY_MESSAGE + policy : policy;
+    }
+
+    private enum HelpTopic {
+        UNKNOWN, ORDER_STATUS, COMPLAINT, PHONE_NUMBER, CONTACT, SIZE_GUIDE, CANCELLATION,
+        DAMAGED, REFUND_TIMELINE, RETURNS, COUPON, COD, EMI, PAYMENT, DELIVERY
     }
 
     private String returnsAndExchanges(String text) {
@@ -86,54 +110,54 @@ public class HelpService {
             return unknown();
         }
         if (has(text, "pick ?up") && has(text, "when|how long|how soon|how many days|schedul(e|ed|ing)")) {
-            String policy = cite("HC-014", "How to start one");
-            return has(text, "my") ? "I cannot see your pickup appointment. General policy:\n\n" + policy : policy;
+            String policy = cite(RETURNS_ARTICLE, HOW_TO_START);
+            return has(text, "my") ? PICKUP_STATUS_MESSAGE + policy : policy;
         }
         if (has(text, "cost|fee|fees|free|charges?|shipping|pick ?up")) {
             if (returns) return unknown();
-            return cite("HC-014", "Exchanging for a different size");
+            return cite(RETURNS_ARTICLE, EXCHANGE_SIZE);
         }
         if (has(text, "how (do|can|should) i|where (do|can) i|start|request|initiate")) {
-            return cite("HC-014", "How to start one");
+            return cite(RETURNS_ARTICLE, HOW_TO_START);
         }
-        if (returns && exchange) return cite("HC-014", "Returning for a refund", "Exchanging for a different size");
-        if (exchange) return cite("HC-014", "Exchanging for a different size");
-        return cite("HC-014", "Returning for a refund");
+        if (returns && exchange) return cite(RETURNS_ARTICLE, RETURN_REFUND, EXCHANGE_SIZE);
+        if (exchange) return cite(RETURNS_ARTICLE, EXCHANGE_SIZE);
+        return cite(RETURNS_ARTICLE, RETURN_REFUND);
     }
 
     private String delivery(String text) {
         boolean express = has(text, "express");
         if (has(text, "free|charges?|cost|fees?|how much|price")) {
-            return cite("HC-001", express ? "Express delivery" : "When delivery is free");
+            return cite(DELIVERY_CHARGES_ARTICLE, express ? EXPRESS_DELIVERY : FREE_DELIVERY);
         }
         if (has(text, "delays?|delayed|late|hasn?t arrived")) {
-            return "I cannot see why an individual order is late. General policy:\n\n" + cite("HC-002", "Delays");
+            return LATE_ORDER_MESSAGE + cite(DELIVERY_TIMELINES_ARTICLE, DELAYS);
         }
         if (!express && has(text, "when|how long|how soon|times?|days|timelines?")) {
-            String policy = cite("HC-002", "Standard delivery");
-            if (has(text, "my")) return "I cannot see your order status. General delivery timelines:\n\n" + policy;
+            String policy = cite(DELIVERY_TIMELINES_ARTICLE, STANDARD_DELIVERY);
+            if (has(text, "my")) return DELIVERY_STATUS_MESSAGE + policy;
             return policy;
         }
         return unknown();
     }
 
     private String sizeGuide(String text) {
-        if (has(text, "shirts?")) return cite("HC-005", "Men's shirts");
-        if (has(text, "trousers?")) return cite("HC-005", "Men's trousers");
-        if (has(text, "kurtas?|dress(es)?")) return cite("HC-005", "Women's kurtas and dresses");
-        return cite("HC-005", "Men's shirts", "Men's trousers", "Women's kurtas and dresses");
+        if (has(text, "shirts?")) return cite(SIZE_GUIDE_ARTICLE, MENS_SHIRTS);
+        if (has(text, "trousers?")) return cite(SIZE_GUIDE_ARTICLE, MENS_TROUSERS);
+        if (has(text, "kurtas?|dress(es)?")) return cite(SIZE_GUIDE_ARTICLE, WOMENS_KURTAS_DRESSES);
+        return cite(SIZE_GUIDE_ARTICLE, MENS_SHIRTS, MENS_TROUSERS, WOMENS_KURTAS_DRESSES);
     }
 
     private String cite(String article, String... headings) {
         List<String> answers = new ArrayList<>();
         if (headings.length == 0) {
             for (HelpSection section : sections) {
-                if (section.articleId.equals(article)) answers.add(format(section));
+                if (section.articleId().equals(article)) answers.add(format(section));
             }
         } else {
             for (String heading : headings) {
                 for (HelpSection section : sections) {
-                    if (section.articleId.equals(article) && section.section.equals(heading)) answers.add(format(section));
+                    if (section.articleId().equals(article) && section.section().equals(heading)) answers.add(format(section));
                 }
             }
             if (answers.size() != headings.length) return unknown();
@@ -142,8 +166,8 @@ public class HelpService {
     }
 
     private String format(HelpSection section) {
-        return section.text.replace("**", "").trim() + "\nSource: " + section.title + " | "
-                + section.section + " | version " + section.version + " | " + section.url;
+        return section.text().replace("**", "").trim() + "\nSource: " + section.title() + " | "
+                + section.section() + " | version " + section.version() + " | " + section.url();
     }
 
     private String normalize(String text) {
@@ -155,6 +179,6 @@ public class HelpService {
     }
 
     private String unknown() {
-        return "I don't know from the available help articles. Please contact store support.";
+        return UNKNOWN_MESSAGE;
     }
 }

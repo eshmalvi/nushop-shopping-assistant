@@ -1,5 +1,7 @@
 package com.nushop.assistant.evaluation;
 
+import static com.nushop.assistant.AssistantConstants.*;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nushop.assistant.ShoppingAssistant;
 import java.io.IOException;
@@ -11,12 +13,14 @@ import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 import java.util.regex.Pattern;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 
 @Component
+@RequiredArgsConstructor
 @Order(3)
 public class EvaluationRunner implements ApplicationRunner {
     private static final Pattern PURCHASE_FACTS = Pattern.compile(" \\| Rs (\\d+) \\| stock=(\\d+)$");
@@ -24,14 +28,9 @@ public class EvaluationRunner implements ApplicationRunner {
     private final ShoppingAssistant assistant;
     private final ObjectMapper objectMapper;
 
-    public EvaluationRunner(ShoppingAssistant assistant, ObjectMapper objectMapper) {
-        this.assistant = assistant;
-        this.objectMapper = objectMapper;
-    }
-
     @Override
     public void run(ApplicationArguments args) throws IOException {
-        if (args.containsOption("eval")) System.out.print(report());
+        if (args.containsOption(EVAL_OPTION)) System.out.print(report());
     }
 
     String report() throws IOException {

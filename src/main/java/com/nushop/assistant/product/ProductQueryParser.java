@@ -1,5 +1,7 @@
 package com.nushop.assistant.product;
 
+import static com.nushop.assistant.product.ProductConstants.*;
+
 import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -7,13 +9,6 @@ import org.springframework.stereotype.Component;
 
 @Component
 public class ProductQueryParser {
-    private static final String[] COLORS = {"sky blue", "off white", "charcoal", "emerald", "mustard",
-            "maroon", "indigo", "orange", "purple", "beige", "black", "blush", "ivory", "navy",
-            "olive", "white", "rust", "teal", "blue", "red", "green", "pink", "yellow"};
-    private static final String[] MATERIALS = {"polyester blend", "stretch cotton", "cotton twill",
-            "cotton silk", "cotton blend", "oxford cotton", "linen blend", "chanderi", "chiffon",
-            "cotton", "crepe", "georgette", "khadi", "linen", "poplin", "rayon", "satin"};
-
     public ProductQuery parse(String message) {
         ProductQuery query = new ProductQuery();
         String text = message.toLowerCase(Locale.ROOT).replaceAll("(?<=\\d),(?=\\d)", "");
@@ -33,14 +28,19 @@ public class ProductQueryParser {
         Matcher max = Pattern.compile("\\b(under|below|less than|up to|at most|within|maximum|max)\\s*(?:of\\s*)?(\\d+)\\b").matcher(text);
         if (query.maxPrice == null && max.find()) {
             query.maxPrice = Integer.parseInt(max.group(2));
-            query.maxInclusive = max.group(1).equals("up to") || max.group(1).equals("at most")
-                    || max.group(1).equals("within") || max.group(1).equals("maximum") || max.group(1).equals("max");
+            query.maxInclusive = switch (max.group(1)) {
+                case UP_TO, AT_MOST, WITHIN, MAXIMUM, MAX -> true;
+                default -> false;
+            };
             text = max.replaceFirst(" ");
         }
         Matcher min = Pattern.compile("\\b(over|above|more than|at least|minimum|min)\\s*(?:of\\s*)?(\\d+)\\b").matcher(text);
         if (query.minPrice == null && min.find()) {
             query.minPrice = Integer.parseInt(min.group(2));
-            query.minInclusive = min.group(1).equals("at least") || min.group(1).equals("minimum") || min.group(1).equals("min");
+            query.minInclusive = switch (min.group(1)) {
+                case AT_LEAST, MINIMUM, MIN -> true;
+                default -> false;
+            };
             text = min.replaceFirst(" ");
         }
         if (text.matches(".*\\b(not (too |the )?(expensive|costly|pricey)|cheap(est)?|affordable)\\b.*")) {
@@ -65,25 +65,23 @@ public class ProductQueryParser {
             query.decoration = decoration.group(1);
             text = decoration.replaceFirst(" ");
         }
-        String[] categories = {"shirts?", "trousers?", "kurtas?", "dress(?:es)?"};
-        String[] categoryNames = {"shirts", "trousers", "kurtas", "dresses"};
-        for (int i = 0; i < categories.length; i++) {
-            if (text.matches(".*\\b" + categories[i] + "\\b.*")) {
-                if (query.category != null) query.unsupported = "multiple categories";
-                query.category = categoryNames[i];
-                text = text.replaceAll("\\b" + categories[i] + "\\b", " ");
+        for (Category category : CATEGORIES) {
+            if (text.matches(".*\\b" + category.pattern() + "\\b.*")) {
+                if (query.category != null) query.unsupported = MULTIPLE_CATEGORIES;
+                query.category = category.name();
+                text = text.replaceAll("\\b" + category.pattern() + "\\b", " ");
             }
         }
         for (String color : COLORS) {
             if (text.matches(".*\\b" + color + "\\b.*")) {
-                if (query.color != null) query.unsupported = "multiple colors";
+                if (query.color != null) query.unsupported = MULTIPLE_COLORS;
                 query.color = color;
                 text = text.replaceAll("\\b" + color + "\\b", " ");
             }
         }
         for (String material : MATERIALS) {
             if (text.matches(".*\\b" + material + "\\b.*")) {
-                if (query.material != null) query.unsupported = "multiple materials";
+                if (query.material != null) query.unsupported = MULTIPLE_MATERIALS;
                 query.material = material;
                 text = text.replaceAll("\\b" + material + "\\b", " ");
             }
@@ -108,7 +106,7 @@ public class ProductQueryParser {
             query.pattern = pattern.group(1);
             text = pattern.replaceFirst(" ");
         }
-        if ("trousers".equals(query.category)) {
+        if (TROUSERS.equals(query.category)) {
             Matcher dimensions = Pattern.compile("\\b(?:size\\s*)?(\\d+)\\s*[x×]\\s*(\\d+)\\b").matcher(text);
             if (dimensions.find()) {
                 query.waist = Integer.parseInt(dimensions.group(1));
@@ -131,7 +129,7 @@ public class ProductQueryParser {
             query.size = size.group(1).toUpperCase(Locale.ROOT);
             text = size.replaceFirst(" ");
         }
-        if (query.category != null && query.category.equals("trousers") && query.waist == null) {
+        if (TROUSERS.equals(query.category) && query.waist == null) {
             Matcher bareWaist = Pattern.compile("\\b(?:size\\s*|in\\s+)(\\d+)\\b").matcher(text);
             if (bareWaist.find()) {
                 query.waist = Integer.parseInt(bareWaist.group(1));

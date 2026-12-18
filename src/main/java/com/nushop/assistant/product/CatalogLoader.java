@@ -1,11 +1,14 @@
 package com.nushop.assistant.product;
 
+import static com.nushop.assistant.product.ProductConstants.*;
+
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import java.io.InputStream;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import lombok.RequiredArgsConstructor;
 import org.springframework.boot.ApplicationArguments;
 import org.springframework.boot.ApplicationRunner;
 import org.springframework.core.annotation.Order;
@@ -13,27 +16,23 @@ import org.springframework.stereotype.Component;
 import org.springframework.transaction.annotation.Transactional;
 
 @Component
+@RequiredArgsConstructor
 @Order(1)
 public class CatalogLoader implements ApplicationRunner {
     private final VariantRepository repository;
     private final ObjectMapper objectMapper;
 
-    public CatalogLoader(VariantRepository repository, ObjectMapper objectMapper) {
-        this.repository = repository;
-        this.objectMapper = objectMapper;
-    }
-
     @Override
     @Transactional
     public void run(ApplicationArguments args) throws Exception {
-        InputStream input = getClass().getResourceAsStream("/data/catalog.json");
+        InputStream input = getClass().getResourceAsStream(CATALOG_PATH);
         if (input == null) {
             throw new IllegalStateException("Catalog data/catalog.json is missing");
         }
         List<Variant> variants = new ArrayList<>();
         try (input) {
             for (JsonNode product : objectMapper.readTree(input)) {
-                for (JsonNode option : product.path("variants")) {
+                for (JsonNode option : product.path(VARIANTS)) {
                     variants.add(readVariant(product, option));
                 }
             }
@@ -43,29 +42,29 @@ public class CatalogLoader implements ApplicationRunner {
 
     private Variant readVariant(JsonNode product, JsonNode option) {
         Variant variant = new Variant();
-        variant.productId = text(product, "product_id");
-        variant.title = text(product, "title");
-        variant.sku = text(option, "sku");
-        variant.price = option.required("price").asInt();
-        variant.stock = option.required("stock").asInt();
+        variant.productId = text(product, PRODUCT_ID);
+        variant.title = text(product, TITLE);
+        variant.sku = text(option, SKU);
+        variant.price = option.required(PRICE).asInt();
+        variant.stock = option.required(STOCK).asInt();
 
-        JsonNode attributes = product.path("attributes");
-        JsonNode options = option.path("options");
-        variant.category = category(product.path("category_path"), variant.title);
-        variant.material = text(attributes, "material");
-        variant.occasion = text(attributes, "occasion");
-        variant.sleeve = text(attributes, "sleeve");
-        boolean kurta = "kurtas".equals(variant.category);
-        variant.fit = text(attributes, kurta ? "cut" : "fit");
-        variant.pattern = text(attributes, kurta ? "work" : "pattern");
-        variant.decoration = text(attributes, "work");
+        JsonNode attributes = product.path(ATTRIBUTES);
+        JsonNode options = option.path(OPTIONS);
+        variant.category = category(product.path(CATEGORY_PATH), variant.title);
+        variant.material = text(attributes, MATERIAL);
+        variant.occasion = text(attributes, OCCASION);
+        variant.sleeve = text(attributes, SLEEVE);
+        boolean kurta = KURTAS.equals(variant.category);
+        variant.fit = text(attributes, kurta ? CUT : FIT);
+        variant.pattern = text(attributes, kurta ? WORK : PATTERN);
+        variant.decoration = text(attributes, WORK);
         if (variant.decoration == null) {
-            variant.decoration = text(attributes, "embellishment");
+            variant.decoration = text(attributes, EMBELLISHMENT);
         }
-        variant.color = text(options, "color");
-        variant.size = text(options, "size");
-        variant.waist = number(options, "waist");
-        variant.inseam = number(options, "inseam");
+        variant.color = text(options, COLOR);
+        variant.size = text(options, SIZE);
+        variant.waist = number(options, WAIST);
+        variant.inseam = number(options, INSEAM);
 
         String[] titleParts = variant.title.split(" - ");
         if (titleParts.length == 3) {
@@ -93,26 +92,19 @@ public class CatalogLoader implements ApplicationRunner {
         for (JsonNode part : path) {
             if (!part.isNull()) {
                 String value = part.asText().toLowerCase(Locale.ROOT);
-                if (value.equals("shirts") || value.equals("trousers")
-                        || value.equals("kurtas") || value.equals("dresses")) {
-                    return value;
-                }
+                if (CATEGORIES.stream().anyMatch(category -> category.name().equals(value))) return value;
             }
         }
         String lowerTitle = title.toLowerCase(Locale.ROOT);
-        if (lowerTitle.matches(".*\\bshirts?\\b.*")) return "shirts";
-        if (lowerTitle.matches(".*\\btrousers?\\b.*")) return "trousers";
-        if (lowerTitle.matches(".*\\bkurtas?\\b.*")) return "kurtas";
-        if (lowerTitle.matches(".*\\bdress(?:es)?\\b.*")) return "dresses";
+        for (Category category : CATEGORIES) {
+            if (lowerTitle.matches(".*\\b" + category.pattern() + "\\b.*")) return category.name();
+        }
         return null;
     }
 
     private String materialFromTitle(String title) {
         String lowerTitle = title.toLowerCase(Locale.ROOT);
-        String[] materials = {"polyester blend", "stretch cotton", "cotton twill", "cotton silk",
-                "cotton blend", "oxford cotton", "linen blend", "chanderi", "chiffon", "cotton",
-                "crepe", "georgette", "khadi", "linen", "poplin", "rayon", "satin"};
-        for (String material : materials) {
+        for (String material : MATERIALS) {
             if (lowerTitle.matches(".*\\b" + material + "\\b.*")) {
                 return material;
             }

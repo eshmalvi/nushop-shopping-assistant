@@ -10,7 +10,7 @@ Install Java 21 and Maven 3.9 or later. From the project folder, run:
 mvn verify
 ```
 
-The first build downloads dependencies. The Spring Boot parent in `pom.xml` pins the managed dependency versions. The build runs the tests and creates `target/shopping-assistant-1.0.0.jar`.
+The first build downloads dependencies. The Spring Boot parent in `pom.xml` pins the managed dependency versions. The build runs the tests and creates `target/shopping-assistant-1.0.0.jar`. Lombok generates constructors and getters during compilation; enable annotation processing in your IDE if editing the project.
 
 ## Run one message
 

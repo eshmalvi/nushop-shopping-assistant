@@ -40,11 +40,7 @@ class HelpArticleLoader {
                     body.append(line).append("\n");
                 }
             }
-            if (heading == null) {
-                addSection(result, id, title, url, version, title, body.toString());
-            } else {
-                addSection(result, id, title, url, version, heading, body.toString());
-            }
+            addSection(result, id, title, url, version, heading == null ? title : heading, body.toString());
         }
         return result;
     }
@@ -58,16 +54,8 @@ class HelpArticleLoader {
 
     private void addSection(List<HelpSection> result, String id, String title, String url,
             String version, String heading, String body) {
-        HelpSection section = new HelpSection();
-        section.articleId = id;
-        section.title = title;
-        section.section = heading;
-        section.url = url;
-        if (!heading.equals(title)) {
-            section.url += "#" + heading.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 -]", "").replace(' ', '-');
-        }
-        section.version = version;
-        section.text = body.trim();
-        result.add(section);
+        String sectionUrl = heading.equals(title) ? url
+                : url + "#" + heading.toLowerCase(Locale.ROOT).replaceAll("[^a-z0-9 -]", "").replace(' ', '-');
+        result.add(new HelpSection(id, title, heading, sectionUrl, version, body.trim()));
     }
 }
