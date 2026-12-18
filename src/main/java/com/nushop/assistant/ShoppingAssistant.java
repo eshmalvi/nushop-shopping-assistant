@@ -1,7 +1,7 @@
 package com.nushop.assistant;
 
-import static com.nushop.assistant.AssistantConstants.*;
-import static com.nushop.assistant.TextConstants.LINE_BREAK;
+import static com.nushop.assistant.constants.AssistantConstants.*;
+import static com.nushop.assistant.constants.TextConstants.LINE_BREAK;
 
 import com.nushop.assistant.help.HelpService;
 import com.nushop.assistant.product.ProductQuery;

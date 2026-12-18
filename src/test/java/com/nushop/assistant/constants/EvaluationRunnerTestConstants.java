@@ -1,9 +1,9 @@
-package com.nushop.assistant.evaluation;
+package com.nushop.assistant.constants;
 
 import java.util.List;
 
-final class EvaluationRunnerTestConstants {
-    static final List<String> EXPECTED_REPORT_LINES = List.of(
+public final class EvaluationRunnerTestConstants {
+    public static final List<String> EXPECTED_REPORT_LINES = List.of(
             "Product queries: 122", "Expected matching variant occurrences: 467",
             "Wrong returned variant occurrences: 0",
             "Missed variant occurrences: 0", "Incorrect price, stock or output rows: 0",

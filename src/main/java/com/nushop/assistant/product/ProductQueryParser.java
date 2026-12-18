@@ -1,8 +1,8 @@
 package com.nushop.assistant.product;
 
-import static com.nushop.assistant.TextConstants.*;
-import static com.nushop.assistant.product.ProductConstants.*;
-import static com.nushop.assistant.product.ProductParsingConstants.*;
+import static com.nushop.assistant.constants.ProductConstants.*;
+import static com.nushop.assistant.constants.ProductParsingConstants.*;
+import static com.nushop.assistant.constants.TextConstants.*;
 
 import java.util.Locale;
 import java.util.regex.Matcher;

@@ -1,7 +1,7 @@
 package com.nushop.assistant.product;
 
-import static com.nushop.assistant.product.ProductQueryParserTestConstants.*;
-import static com.nushop.assistant.product.ProductSearchTestConstants.*;
+import static com.nushop.assistant.constants.ProductQueryParserTestConstants.*;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.*;
 import static org.junit.jupiter.api.Assertions.*;
 
 import org.junit.jupiter.api.Test;

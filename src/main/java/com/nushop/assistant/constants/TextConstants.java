@@ -1,4 +1,4 @@
-package com.nushop.assistant;
+package com.nushop.assistant.constants;
 
 public final class TextConstants {
     public static final String EMPTY_TEXT = "";

@@ -60,8 +60,10 @@ The report lists failing cases separately. `mvn verify` also runs these checks a
 - `product` loads the catalog, parses product requests, and filters in-stock variants.
 - `help` loads current help articles and answers policy questions with citations.
 - `evaluation` checks the assistant against the catalog and policy examples.
+- `constants` holds named values in separate classes by purpose.
 
-The tests follow the same feature packages under `src/test/java`.
+The tests follow the same feature packages under `src/test/java`. Their fixtures live in the
+test source tree’s `constants` package, separate from the values used by the application.
 
 ## Known limits
 

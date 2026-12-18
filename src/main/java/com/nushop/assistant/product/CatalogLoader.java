@@ -1,6 +1,6 @@
 package com.nushop.assistant.product;
 
-import static com.nushop.assistant.product.ProductConstants.*;
+import static com.nushop.assistant.constants.ProductConstants.*;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

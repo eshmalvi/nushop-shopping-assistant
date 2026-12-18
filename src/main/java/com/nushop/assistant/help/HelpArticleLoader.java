@@ -1,7 +1,7 @@
 package com.nushop.assistant.help;
 
-import static com.nushop.assistant.TextConstants.*;
-import static com.nushop.assistant.help.HelpConstants.*;
+import static com.nushop.assistant.constants.HelpConstants.*;
+import static com.nushop.assistant.constants.TextConstants.*;
 
 import java.io.IOException;
 import java.io.InputStream;

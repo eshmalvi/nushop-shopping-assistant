@@ -1,4 +1,4 @@
-package com.nushop.assistant;
+package com.nushop.assistant.constants;
 
 public final class AssistantTestConstants {
     public static final String NAVY_SHIRT_QUERY = "navy shirt in L under 1500";

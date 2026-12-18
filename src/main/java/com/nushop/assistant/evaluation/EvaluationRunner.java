@@ -1,11 +1,11 @@
 package com.nushop.assistant.evaluation;
 
-import static com.nushop.assistant.AssistantConstants.EVAL_OPTION;
-import static com.nushop.assistant.TextConstants.EMPTY_TEXT;
-import static com.nushop.assistant.TextConstants.LINE_BREAK;
-import static com.nushop.assistant.TextConstants.SPACE;
-import static com.nushop.assistant.evaluation.CatalogOracleConstants.*;
-import static com.nushop.assistant.evaluation.EvaluationConstants.*;
+import static com.nushop.assistant.constants.AssistantConstants.EVAL_OPTION;
+import static com.nushop.assistant.constants.CatalogOracleConstants.*;
+import static com.nushop.assistant.constants.EvaluationConstants.*;
+import static com.nushop.assistant.constants.TextConstants.EMPTY_TEXT;
+import static com.nushop.assistant.constants.TextConstants.LINE_BREAK;
+import static com.nushop.assistant.constants.TextConstants.SPACE;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nushop.assistant.ShoppingAssistant;

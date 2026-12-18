@@ -1,8 +1,8 @@
 package com.nushop.assistant.evaluation;
 
-import static com.nushop.assistant.TextConstants.EMPTY_TEXT;
-import static com.nushop.assistant.TextConstants.SPACE_CHARACTER;
-import static com.nushop.assistant.evaluation.CatalogOracleConstants.*;
+import static com.nushop.assistant.constants.CatalogOracleConstants.*;
+import static com.nushop.assistant.constants.TextConstants.EMPTY_TEXT;
+import static com.nushop.assistant.constants.TextConstants.SPACE_CHARACTER;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

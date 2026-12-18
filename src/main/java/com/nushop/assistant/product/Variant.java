@@ -1,6 +1,6 @@
 package com.nushop.assistant.product;
 
-import static com.nushop.assistant.product.ProductConstants.VARIANT_TABLE;
+import static com.nushop.assistant.constants.ProductConstants.VARIANT_TABLE;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;

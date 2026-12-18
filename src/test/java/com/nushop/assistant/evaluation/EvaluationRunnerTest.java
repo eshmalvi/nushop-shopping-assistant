@@ -1,6 +1,6 @@
 package com.nushop.assistant.evaluation;
 
-import static com.nushop.assistant.evaluation.EvaluationRunnerTestConstants.EXPECTED_REPORT_LINES;
+import static com.nushop.assistant.constants.EvaluationRunnerTestConstants.EXPECTED_REPORT_LINES;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.Test;

@@ -1,6 +1,6 @@
 package com.nushop.assistant.cli;
 
-import static com.nushop.assistant.AssistantConstants.*;
+import static com.nushop.assistant.constants.AssistantConstants.*;
 
 import com.nushop.assistant.ShoppingAssistant;
 import java.io.BufferedReader;

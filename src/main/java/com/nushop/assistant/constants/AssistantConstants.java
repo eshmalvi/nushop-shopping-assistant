@@ -1,4 +1,4 @@
-package com.nushop.assistant;
+package com.nushop.assistant.constants;
 
 public final class AssistantConstants {
     public static final String EMPTY_MESSAGE = "Please provide a message.";
@@ -15,20 +15,20 @@ public final class AssistantConstants {
     public static final String PARSE_OPTION = "parse";
     public static final String EVAL_OPTION = "eval";
 
-    static final String UNSUPPORTED_QUERY_FORMAT = "I cannot reliably interpret: %s. Please clarify.";
-    static final String CLARIFICATION_INTENT = "clarification";
-    static final String PRODUCT_SEARCH_INTENT = "product search";
-    static final String EXPLANATION_FORMAT = "Intent: %s\nFilters: %s\nPreferences: %s";
-    static final String UNRECOGNIZED_FORMAT = "\nUnrecognized: %s";
-    static final String PRODUCT_PRONOUN_REGEX = ".*\\b(?:this|that|it)\\b.*";
-    static final String AVAILABILITY_REGEX = ".*\\b(?:available|in stock)\\b.*";
-    static final String FIELD_SEPARATOR = " | ";
-    static final String COLOR_FIELD = FIELD_SEPARATOR + "color=";
-    static final String SIZE_FIELD = FIELD_SEPARATOR + "size=";
-    static final String WAIST_FIELD = FIELD_SEPARATOR + "waist=";
-    static final String INSEAM_FIELD = FIELD_SEPARATOR + "inseam=";
-    static final String PRICE_FIELD = FIELD_SEPARATOR + "Rs ";
-    static final String STOCK_FIELD = FIELD_SEPARATOR + "stock=";
+    public static final String UNSUPPORTED_QUERY_FORMAT = "I cannot reliably interpret: %s. Please clarify.";
+    public static final String CLARIFICATION_INTENT = "clarification";
+    public static final String PRODUCT_SEARCH_INTENT = "product search";
+    public static final String EXPLANATION_FORMAT = "Intent: %s\nFilters: %s\nPreferences: %s";
+    public static final String UNRECOGNIZED_FORMAT = "\nUnrecognized: %s";
+    public static final String PRODUCT_PRONOUN_REGEX = ".*\\b(?:this|that|it)\\b.*";
+    public static final String AVAILABILITY_REGEX = ".*\\b(?:available|in stock)\\b.*";
+    public static final String FIELD_SEPARATOR = " | ";
+    public static final String COLOR_FIELD = FIELD_SEPARATOR + "color=";
+    public static final String SIZE_FIELD = FIELD_SEPARATOR + "size=";
+    public static final String WAIST_FIELD = FIELD_SEPARATOR + "waist=";
+    public static final String INSEAM_FIELD = FIELD_SEPARATOR + "inseam=";
+    public static final String PRICE_FIELD = FIELD_SEPARATOR + "Rs ";
+    public static final String STOCK_FIELD = FIELD_SEPARATOR + "stock=";
 
     private AssistantConstants() {
     }
