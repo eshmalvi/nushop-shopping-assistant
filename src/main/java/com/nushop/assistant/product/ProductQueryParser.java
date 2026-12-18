@@ -13,135 +13,182 @@ import org.springframework.stereotype.Component;
 public class ProductQueryParser {
     public ProductQuery parse(String message) {
         ProductQuery query = new ProductQuery();
-        String text = message.toLowerCase(Locale.ROOT).replaceAll(THOUSANDS_SEPARATOR_REGEX, EMPTY_TEXT);
-        text = text.replaceAll(APOSTROPHES_REGEX, EMPTY_TEXT).replaceAll(WHITESPACE_REGEX, SPACE).trim();
-        text = text.replaceFirst(REQUEST_PREFIX_REGEX, EMPTY_TEXT);
-        text = text.replaceAll(NAVY_BLUE_REGEX, NAVY).replaceAll(OFF_WHITE_ALIAS_REGEX, OFF_WHITE);
-        text = text.replaceAll(RUPEES_REGEX, SPACE);
+        String remainingText = normalizeMessage(message);
+        remainingText = extractPriceLimits(remainingText, query);
+        remainingText = extractRankingPreferences(remainingText, query);
+        remainingText = extractDecorationFilters(remainingText, query);
+        remainingText = extractCategory(remainingText, query);
+        remainingText = extractProductAttributes(remainingText, query);
+        remainingText = extractSizeFilters(remainingText, query);
+        flagUnrecognizedText(remainingText, query);
+        return query;
+    }
 
-        Matcher between = Pattern.compile(BETWEEN_PRICE_REGEX).matcher(text);
-        if (between.find()) {
-            query.minPrice = Integer.parseInt(between.group(1));
-            query.maxPrice = Integer.parseInt(between.group(2));
+    private String normalizeMessage(String message) {
+        String normalized = message.toLowerCase(Locale.ROOT).replaceAll(THOUSANDS_SEPARATOR_REGEX, EMPTY_TEXT);
+        normalized = normalized.replaceAll(APOSTROPHES_REGEX, EMPTY_TEXT).replaceAll(WHITESPACE_REGEX, SPACE).trim();
+        normalized = normalized.replaceFirst(REQUEST_PREFIX_REGEX, EMPTY_TEXT);
+        normalized = normalized.replaceAll(NAVY_BLUE_REGEX, NAVY).replaceAll(OFF_WHITE_ALIAS_REGEX, OFF_WHITE);
+        return normalized.replaceAll(RUPEES_REGEX, SPACE);
+    }
+
+    private String extractPriceLimits(String remainingText, ProductQuery query) {
+        Matcher priceRange = Pattern.compile(BETWEEN_PRICE_REGEX).matcher(remainingText);
+        if (priceRange.find()) {
+            query.minPrice = Integer.parseInt(priceRange.group(1));
+            query.maxPrice = Integer.parseInt(priceRange.group(2));
             query.minInclusive = true;
             query.maxInclusive = true;
-            text = between.replaceFirst(SPACE);
+            remainingText = priceRange.replaceFirst(SPACE);
         }
-        Matcher max = Pattern.compile(MAX_PRICE_REGEX).matcher(text);
-        if (query.maxPrice == null && max.find()) {
-            query.maxPrice = Integer.parseInt(max.group(2));
-            query.maxInclusive = switch (max.group(1)) {
+        Matcher upperLimit = Pattern.compile(MAX_PRICE_REGEX).matcher(remainingText);
+        if (query.maxPrice == null && upperLimit.find()) {
+            query.maxPrice = Integer.parseInt(upperLimit.group(2));
+            query.maxInclusive = switch (upperLimit.group(1)) {
                 case UP_TO, AT_MOST, WITHIN, MAXIMUM, MAX -> true;
                 default -> false;
             };
-            text = max.replaceFirst(SPACE);
+            remainingText = upperLimit.replaceFirst(SPACE);
         }
-        Matcher min = Pattern.compile(MIN_PRICE_REGEX).matcher(text);
-        if (query.minPrice == null && min.find()) {
-            query.minPrice = Integer.parseInt(min.group(2));
-            query.minInclusive = switch (min.group(1)) {
+        Matcher lowerLimit = Pattern.compile(MIN_PRICE_REGEX).matcher(remainingText);
+        if (query.minPrice == null && lowerLimit.find()) {
+            query.minPrice = Integer.parseInt(lowerLimit.group(2));
+            query.minInclusive = switch (lowerLimit.group(1)) {
                 case AT_LEAST, MINIMUM, MIN -> true;
                 default -> false;
             };
-            text = min.replaceFirst(SPACE);
+            remainingText = lowerLimit.replaceFirst(SPACE);
         }
-        if (text.matches(CONTAINS_WORD_PREFIX_REGEX + CHEAPEST_TERMS + CONTAINS_WORD_SUFFIX_REGEX)) {
+        return remainingText;
+    }
+
+    private String extractRankingPreferences(String remainingText, ProductQuery query) {
+        if (containsWholeTerm(remainingText, CHEAPEST_TERMS)) {
             query.cheapest = true;
-            text = text.replaceAll(WORD_BOUNDARY_REGEX + CHEAPEST_TERMS + WORD_BOUNDARY_REGEX, SPACE);
+            remainingText = removeWholeTermMatches(remainingText, CHEAPEST_TERMS);
         }
-        if (text.matches(CONTAINS_WORD_PREFIX_REGEX + UNDERSTATED_TERMS + CONTAINS_WORD_SUFFIX_REGEX)) {
+        if (containsWholeTerm(remainingText, UNDERSTATED_TERMS)) {
             query.understatedPreference = true;
-            text = text.replaceAll(WORD_BOUNDARY_REGEX + UNDERSTATED_TERMS + WORD_BOUNDARY_REGEX, SPACE);
+            remainingText = removeWholeTermMatches(remainingText, UNDERSTATED_TERMS);
         }
-        if (text.matches(CONTAINS_WORD_PREFIX_REGEX + WEDDING + CONTAINS_WORD_SUFFIX_REGEX)) {
+        if (containsWholeTerm(remainingText, WEDDING)) {
             query.weddingPreference = true;
-            text = text.replaceAll(WORD_BOUNDARY_REGEX + WEDDING + WORD_BOUNDARY_REGEX, SPACE);
+            remainingText = removeWholeTermMatches(remainingText, WEDDING);
         }
-        Matcher excluded = Pattern.compile(EXCLUDED_DECORATION_REGEX).matcher(text);
-        if (excluded.find()) {
-            query.excludedDecoration = excluded.group(1);
-            text = excluded.replaceFirst(SPACE);
+        return remainingText;
+    }
+
+    private String extractDecorationFilters(String remainingText, ProductQuery query) {
+        // Consume the exclusion first so its decoration is not read as a requirement.
+        Matcher excludedDecoration = Pattern.compile(EXCLUDED_DECORATION_REGEX).matcher(remainingText);
+        if (excludedDecoration.find()) {
+            query.excludedDecoration = excludedDecoration.group(1);
+            remainingText = excludedDecoration.replaceFirst(SPACE);
         }
-        Matcher decoration = Pattern.compile(DECORATION_REGEX).matcher(text);
-        if (decoration.find()) {
-            query.decoration = decoration.group(1);
-            text = decoration.replaceFirst(SPACE);
+        Matcher requiredDecoration = Pattern.compile(DECORATION_REGEX).matcher(remainingText);
+        if (requiredDecoration.find()) {
+            query.decoration = requiredDecoration.group(1);
+            remainingText = requiredDecoration.replaceFirst(SPACE);
         }
+        return remainingText;
+    }
+
+    private String extractCategory(String remainingText, ProductQuery query) {
         for (Category category : CATEGORIES) {
-            if (text.matches(CONTAINS_WORD_PREFIX_REGEX + category.pattern() + CONTAINS_WORD_SUFFIX_REGEX)) {
+            if (containsWholeTerm(remainingText, category.pattern())) {
                 if (query.category != null) query.unsupported = MULTIPLE_CATEGORIES;
                 query.category = category.name();
-                text = text.replaceAll(WORD_BOUNDARY_REGEX + category.pattern() + WORD_BOUNDARY_REGEX, SPACE);
+                remainingText = removeWholeTermMatches(remainingText, category.pattern());
             }
         }
+        return remainingText;
+    }
+
+    private String extractProductAttributes(String remainingText, ProductQuery query) {
         for (String color : COLORS) {
-            if (text.matches(CONTAINS_WORD_PREFIX_REGEX + color + CONTAINS_WORD_SUFFIX_REGEX)) {
+            if (containsWholeTerm(remainingText, color)) {
                 if (query.color != null) query.unsupported = MULTIPLE_COLORS;
                 query.color = color;
-                text = text.replaceAll(WORD_BOUNDARY_REGEX + color + WORD_BOUNDARY_REGEX, SPACE);
+                remainingText = removeWholeTermMatches(remainingText, color);
             }
         }
         for (String material : MATERIALS) {
-            if (text.matches(CONTAINS_WORD_PREFIX_REGEX + material + CONTAINS_WORD_SUFFIX_REGEX)) {
+            if (containsWholeTerm(remainingText, material)) {
                 if (query.material != null) query.unsupported = MULTIPLE_MATERIALS;
                 query.material = material;
-                text = text.replaceAll(WORD_BOUNDARY_REGEX + material + WORD_BOUNDARY_REGEX, SPACE);
+                remainingText = removeWholeTermMatches(remainingText, material);
             }
         }
-        Matcher sleeve = Pattern.compile(SLEEVE_REGEX).matcher(text);
+        Matcher sleeve = Pattern.compile(SLEEVE_REGEX).matcher(remainingText);
         if (sleeve.find()) {
             query.sleeve = sleeve.group(2) == null
                     ? SLEEVELESS : sleeve.group(2).replace(SPACE_CHARACTER, SLEEVE_WORD_SEPARATOR);
-            text = sleeve.replaceFirst(SPACE);
+            remainingText = sleeve.replaceFirst(SPACE);
         }
-        Matcher occasion = Pattern.compile(OCCASION_REGEX).matcher(text);
+        Matcher occasion = Pattern.compile(OCCASION_REGEX).matcher(remainingText);
         if (occasion.find()) {
             query.occasion = occasion.group(1);
-            text = occasion.replaceFirst(SPACE);
+            remainingText = occasion.replaceFirst(SPACE);
         }
-        Matcher fit = Pattern.compile(FIT_REGEX).matcher(text);
+        Matcher fit = Pattern.compile(FIT_REGEX).matcher(remainingText);
         if (fit.find()) {
             query.fit = fit.group(1);
-            text = fit.replaceFirst(SPACE);
+            remainingText = fit.replaceFirst(SPACE);
         }
-        Matcher pattern = Pattern.compile(PATTERN_REGEX).matcher(text);
+        Matcher pattern = Pattern.compile(PATTERN_REGEX).matcher(remainingText);
         if (pattern.find()) {
             query.pattern = pattern.group(1);
-            text = pattern.replaceFirst(SPACE);
+            remainingText = pattern.replaceFirst(SPACE);
         }
-        if (TROUSERS.equals(query.category)) {
-            Matcher dimensions = Pattern.compile(DIMENSIONS_REGEX).matcher(text);
-            if (dimensions.find()) {
-                query.waist = Integer.parseInt(dimensions.group(1));
-                query.inseam = Integer.parseInt(dimensions.group(2));
-                text = dimensions.replaceFirst(SPACE);
+        return remainingText;
+    }
+
+    private String extractSizeFilters(String remainingText, ProductQuery query) {
+        boolean isTrouserQuery = TROUSERS.equals(query.category);
+        if (isTrouserQuery) {
+            Matcher waistAndInseam = Pattern.compile(DIMENSIONS_REGEX).matcher(remainingText);
+            if (waistAndInseam.find()) {
+                query.waist = Integer.parseInt(waistAndInseam.group(1));
+                query.inseam = Integer.parseInt(waistAndInseam.group(2));
+                remainingText = waistAndInseam.replaceFirst(SPACE);
             }
         }
-        Matcher waist = Pattern.compile(WAIST_REGEX).matcher(text);
-        if (query.waist == null && waist.find()) {
-            query.waist = Integer.parseInt(waist.group(1));
-            text = waist.replaceFirst(SPACE);
+        Matcher explicitWaist = Pattern.compile(WAIST_REGEX).matcher(remainingText);
+        if (query.waist == null && explicitWaist.find()) {
+            query.waist = Integer.parseInt(explicitWaist.group(1));
+            remainingText = explicitWaist.replaceFirst(SPACE);
         }
-        Matcher inseam = Pattern.compile(INSEAM_REGEX).matcher(text);
-        if (query.inseam == null && inseam.find()) {
-            query.inseam = Integer.parseInt(inseam.group(1));
-            text = inseam.replaceFirst(SPACE);
+        Matcher explicitInseam = Pattern.compile(INSEAM_REGEX).matcher(remainingText);
+        if (query.inseam == null && explicitInseam.find()) {
+            query.inseam = Integer.parseInt(explicitInseam.group(1));
+            remainingText = explicitInseam.replaceFirst(SPACE);
         }
-        Matcher size = Pattern.compile(SIZE_REGEX).matcher(text);
-        if (size.find()) {
-            query.size = size.group(1).toUpperCase(Locale.ROOT);
-            text = size.replaceFirst(SPACE);
+        Matcher letterSize = Pattern.compile(SIZE_REGEX).matcher(remainingText);
+        if (letterSize.find()) {
+            query.size = letterSize.group(1).toUpperCase(Locale.ROOT);
+            remainingText = letterSize.replaceFirst(SPACE);
         }
-        if (TROUSERS.equals(query.category) && query.waist == null) {
-            Matcher bareWaist = Pattern.compile(BARE_WAIST_REGEX).matcher(text);
-            if (bareWaist.find()) {
-                query.waist = Integer.parseInt(bareWaist.group(1));
-                text = bareWaist.replaceFirst(SPACE);
+        if (isTrouserQuery && query.waist == null) {
+            Matcher numericTrouserSize = Pattern.compile(BARE_WAIST_REGEX).matcher(remainingText);
+            if (numericTrouserSize.find()) {
+                query.waist = Integer.parseInt(numericTrouserSize.group(1));
+                remainingText = numericTrouserSize.replaceFirst(SPACE);
             }
         }
-        text = text.replaceAll(FILLER_WORDS_REGEX, SPACE);
-        text = text.replaceAll(NON_ALPHANUMERIC_REGEX, SPACE).trim();
-        if (!text.isEmpty() && query.unsupported == null) query.unsupported = text;
-        return query;
+        return remainingText;
+    }
+
+    private void flagUnrecognizedText(String remainingText, ProductQuery query) {
+        String unrecognizedText = remainingText.replaceAll(FILLER_WORDS_REGEX, SPACE)
+                .replaceAll(NON_ALPHANUMERIC_REGEX, SPACE).trim();
+        if (!unrecognizedText.isEmpty() && query.unsupported == null) query.unsupported = unrecognizedText;
+    }
+
+    private boolean containsWholeTerm(String text, String termRegex) {
+        return text.matches(CONTAINS_WORD_PREFIX_REGEX + termRegex + CONTAINS_WORD_SUFFIX_REGEX);
+    }
+
+    private String removeWholeTermMatches(String text, String termRegex) {
+        return text.replaceAll(WORD_BOUNDARY_REGEX + termRegex + WORD_BOUNDARY_REGEX, SPACE);
     }
 }
