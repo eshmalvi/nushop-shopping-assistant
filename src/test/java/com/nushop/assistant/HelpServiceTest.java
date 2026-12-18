@@ -49,6 +49,8 @@ class HelpServiceTest {
         assertTrue(assistant.answer("how much does it cost to return an item").contains("cannot confirm"));
         assertTrue(assistant.answer("can I return a worn shirt").contains("unworn"));
         assertTrue(assistant.answer("do you accept paypal").contains("cannot confirm"));
+        assertTrue(assistant.answer("is return free").contains("cannot confirm"));
+        assertTrue(assistant.answer("do you accept gift cards").contains("cannot confirm"));
     }
 
     @Test

@@ -57,8 +57,9 @@ public class HelpService {
             heading = "What we accept";
         }
         if (article == null) return unknown();
-        boolean unspecifiedReturnCost = (text.contains("return") && (text.contains("cost") || text.contains("fee")));
-        boolean unknownPaymentMethod = text.contains("paypal");
+        boolean unspecifiedReturnCost = text.contains("return")
+                && text.matches(".*\\b(cost|fee|free|charge|charges|shipping|pickup)\\b.*");
+        boolean unknownPaymentMethod = text.matches(".*\\b(paypal|coupon|coupons|gift|voucher|wallet|bnpl)\\b.*");
         if (unspecifiedReturnCost || unknownPaymentMethod) {
             note = "I cannot confirm the requested detail from the articles. Relevant policy: " + note;
         }
