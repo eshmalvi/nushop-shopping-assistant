@@ -6,7 +6,9 @@ import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import java.util.regex.MatchResult;
 import java.util.regex.Pattern;
+import lombok.Builder;
 
 final class CatalogOracle {
     private static final Pattern LEGACY_TITLE = Pattern.compile("(?i)(.+) - (.+) - (XS|S|M|L|XL|XXL|W[0-9]+)");
@@ -18,29 +20,45 @@ final class CatalogOracle {
         try (var input = CatalogOracle.class.getResourceAsStream("/data/catalog.json")) {
             for (JsonNode product : json.readTree(input)) {
                 String title = lower(product.path("title").asText());
-                var legacy = LEGACY_TITLE.matcher(title);
-                boolean titleHasOptions = legacy.matches();
-                String category = category(product, titleHasOptions ? legacy.group(1) : title);
+                var titleMatcher = LEGACY_TITLE.matcher(title);
+                MatchResult titleOptions = titleMatcher.matches() ? titleMatcher.toMatchResult() : null;
+                String category = category(product, titleOptions != null ? titleOptions.group(1) : title);
                 JsonNode attributes = product.path("attributes");
+                String productId = product.path("product_id").asText();
                 for (JsonNode variant : product.path("variants")) {
-                    JsonNode options = variant.path("options");
-                    String suffix = titleHasOptions ? legacy.group(3) : "";
-                    String color = lower(options.path("color").asText(titleHasOptions ? legacy.group(2) : ""));
-                    String size = lower(options.path("size").asText(suffix.startsWith("w") ? "" : suffix));
-                    String waist = options.path("waist").asText(suffix.startsWith("w") ? suffix.substring(1) : "");
-                    String key = product.path("product_id").asText() + "|" + variant.path("sku").asText();
-                    String material = lower(attributes.path("material").asText(""));
-                    if (material.isEmpty() && titleHasOptions && legacy.group(1).matches(".*\\bcotton\\b.*")) {
-                        material = "cotton";
+                    String key = productId + "|" + variant.path("sku").asText();
+                    Row row = readRow(variant, attributes, category, titleOptions);
+                    if (rows.putIfAbsent(key, row) != null) {
+                        throw new IllegalStateException("Duplicate catalog row: " + key);
                     }
-                    Row row = new Row(category, color, size, waist, options.path("inseam").asText(""),
-                            attributes.path("occasion").asText(""), material, attributes.path("work").asText(""),
-                            variant.required("price").intValue(), variant.required("stock").intValue());
-                    if (rows.putIfAbsent(key, row) != null) throw new IllegalStateException("Duplicate catalog row: " + key);
                 }
             }
         }
         return rows;
+    }
+
+    private static Row readRow(JsonNode variant, JsonNode attributes, String category, MatchResult titleOptions) {
+        JsonNode options = variant.path("options");
+        String titleColor = titleOptions != null ? titleOptions.group(2) : "";
+        String suffix = titleOptions != null ? titleOptions.group(3) : "";
+        boolean hasWaistSuffix = suffix.startsWith("w");
+        String material = lower(attributes.path("material").asText(""));
+        if (material.isEmpty() && titleOptions != null && titleOptions.group(1).matches(".*\\bcotton\\b.*")) {
+            material = "cotton";
+        }
+
+        return Row.builder()
+                .category(category)
+                .color(lower(options.path("color").asText(titleColor)))
+                .size(lower(options.path("size").asText(hasWaistSuffix ? "" : suffix)))
+                .waist(options.path("waist").asText(hasWaistSuffix ? suffix.substring(1) : ""))
+                .inseam(options.path("inseam").asText(""))
+                .occasion(attributes.path("occasion").asText(""))
+                .material(material)
+                .work(attributes.path("work").asText(""))
+                .price(variant.required("price").intValue())
+                .stock(variant.required("stock").intValue())
+                .build();
     }
 
     private static String category(JsonNode product, String title) {
@@ -56,6 +74,7 @@ final class CatalogOracle {
         return value.toLowerCase(Locale.ROOT);
     }
 
+    @Builder
     record Row(String category, String color, String size, String waist, String inseam, String occasion,
             String material, String work, int price, int stock) {
     }
