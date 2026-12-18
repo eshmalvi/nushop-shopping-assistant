@@ -78,4 +78,4 @@ This is a process-local catalog snapshot, not live inventory. Restart the app to
 - Wedding and “not too flashy” change the ranking, not what qualifies. “Cheapest” sorts the results rather than imposing a price limit. The CLI prints all qualifying variants and never reserves stock.
 - Help is rule-based and can miss paraphrases or return a related section for a compound question. Sectionless articles link to the article. Citation URLs come from the supplied synthetic documentation; they have not been verified as live pages.
 
-[DECISIONS.md](DECISIONS.md) explains the flow, design choices, and what I would improve first. Keep the assignment private if you share it for review.
+See [DECISIONS.md](DECISIONS.md) for requirements, data model, and design choices, and [README-ARCHITECTURE.md](README-ARCHITECTURE.md) for the overall diagram. Keep the assignment private if you share it for review.

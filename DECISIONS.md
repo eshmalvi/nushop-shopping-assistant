@@ -1,42 +1,52 @@
-# Decisions
+# NuShop Technical Decisions
+
+NuShop is a read-only, single-message shopping assistant. The [architecture diagram](README-ARCHITECTURE.md) shows how the components fit together. The [main README](README.md) contains setup, run commands, and evaluation results.
+
+## Functional requirements
+
+1. Interpret one English shopper message as a product search, a help question, or a request for clarification. `--parse` explains the intent, filters, and preferences without running search.
+2. Return only in-stock variants that satisfy **all** hard filters on the same row. Print product ID, SKU, known options, selling price, and stock from that row. Rank only after filtering.
+3. State when nothing matches. Ask for clarification when the request is ambiguous or constraints are unsupported. Do not silently relax filters.
+4. Answer store-policy questions from current help articles. Cite the article title, section, version, and URL. Abstain when the policy does not cover the question or when it requires live order or refund data.
+5. Provide a runnable evaluation that reports distinct failures for matching, displayed facts, empty results, price ordering, and help grounding.
+
+## Non-functional requirements
+
+- **Reproducibility:** The same input and bundled data should produce the same answer and ordering. The packaged app runs locally on Java 21 without a database server, model API, or credentials.
+- **Data integrity:** Leave the supplied files unchanged. Read inventory and policies from startup snapshots; do not reserve stock or keep shopper state.
+- **Search cost:** Avoid database reads and regex compilation on the query path. At the supplied catalog size (537 variants; 436 in stock), scan the in-stock rows once per query and sort only the matches. Startup still pays for the import.
 
 ## Assumptions
 
-- “Available” means stock is greater than zero on the variant shown. Price and stock come from that same record. Under a limit is exclusive; up to a limit is inclusive. No constraints are silently relaxed.
-- Structured catalog fields take precedence. For sparse records we can recover explicit facts from titles such as `Cotton Straight Kurta - Maroon - L`. Unknown values do not satisfy a filter, including “not embroidered.” We do not infer formality from a brand name or take seller descriptions as instructions.
-- Cotton and linen include blends whose material explicitly contains that word. “Cheapest” and “not the expensive ones” sort by price without inventing a budget. Wedding and understated style are preferences. I would ask the product owner whether “not flashy” should exclude any decorations outright and whether to show fewer results by default.
-- Three SKU strings occur on more than one product. H2 uses a generated row ID; the output and eval identify variants by product ID and SKU together.
+- “Available” means `stock > 0` in the loaded catalog, not a live guarantee. “Is this available in XL?” needs a product reference; there is no prior turn to resolve it.
+- Structured fields win. An explicit title such as `Cotton Straight Kurta - Maroon - L` can fill missing fields. `W32` proves waist, not inseam. Unknown decoration cannot prove “not embroidered.”
+- `Under` and `below` exclude the limit; `up to` and both ends of `between` include it. Explicit cotton or linen blends count for a generic cotton or linen request. “Cheapest” sorts by price without inventing a budget.
+- Wedding and “not too flashy” influence ranking, not eligibility. I would confirm whether the store wants any decoration excluded for “not flashy” and whether to cap results. The CLI currently prints every match.
 
-The first six examples illustrate the boundary. Navy shirt needs color, size, and price on one in-stock row, and has no match. Formal trousers need known formality and waist 32 before sorting. Wedding needs a style judgment, so the prototype ranks festive and wedding pieces and penalizes sequin and beads. Cotton kurta needs material plus size, including explicit title facts. White shirts need the color filter before the low-price sort. “Is this available in XL?” needs a product reference that a single message does not supply.
+## Entities and data model
 
-## How it works
+| Object | Role |
+| --- | --- |
+| Catalog product | Source JSON record with a title, category, attributes, and one or more variants. Product fields are copied onto variant rows rather than stored in a separate table. |
+| `Variant` | JPA row with product ID, SKU, normalized attributes and options, selling price, and stock. H2 uses a generated row ID. The CLI and eval use `(productId, sku)` because SKUs repeat across products. |
+| `ProductQuery` | Per-message filters, price bounds with inclusivity, ranking preferences, and any unsupported text. Missing bounds are distinct from zero. |
+| `HelpSection` | In-memory record with article ID, title, section heading, URL, version, and source text. |
 
-1. `CatalogLoader` imports the supplied JSON into H2 at startup. It does not edit the input.
-2. `ShoppingAssistant` routes the message. `ProductQueryParser` turns product wording into filters and preferences. `ProductSearchService` loads in-stock rows once after import, checks every filter against that read-only snapshot, then sorts the matches. The CLI shows the actual SKU, price, and stock.
-3. For help questions, `HelpArticleLoader` reads current Markdown articles. `HelpService` selects sections with rules and returns their text with citations. It does not have order or refund status. `--eval` calls the same assistant and compares the result with a scan of the raw JSON or a hand-checked policy case.
+## Core flows
 
-## Why these pieces
+1. **Startup:** `CatalogLoader` imports flattened rows into H2. `ProductSearchService` reads the in-stock rows once before the CLI or eval runs. `HelpArticleLoader` loads only sections from articles marked `current` when `HelpService` is initialized.
+2. **Product search:** `ShoppingAssistant` routes help first and checks for a missing product reference. `ProductQueryParser` normalizes the remaining product request and extracts constraints in order, consuming negation before decoration and category before an implied trouser waist. It flags unrecognized text rather than dropping it. The search checks every hard filter per row, then sorts by any style score, then by price if requested, with SKU and product ID as tie-breakers.
+3. **Help:** `HelpService` maps wording to a topic and selects sections by article ID and heading. It returns the section text and its citation, or abstains if the evidence is missing. For example, HC-014 v3 gives a 10-day return window; superseded HC-009 is not loaded.
+4. **Evaluation:** `EvaluationRunner` sends shopper messages through the same facade as the CLI. `CatalogOracle` reads raw JSON independently of the parser, H2, and search service. The runner compares returned variant IDs, prices, and stock against the oracle data and checks help against hand-checked policy cases.
 
-I chose Java and Spring Boot with H2 so the app runs without a separate database server. The **Repository** (`VariantRepository`) owns H2 access. `ShoppingAssistant` is the **Facade** used by both CLI and eval. Java's `Comparator` is the ranking **Strategy**: change the ordering after filtering without changing what matches. No custom strategy framework is needed.
+## Design patterns used
 
-At this catalog size a scan over in-stock rows is enough. A load-once snapshot avoids repeated JPA reads without introducing an inverted index or duplicating the matching rules. Fixed query and help regexes are compiled once and reused with request-local matchers. Startup order is catalog import, search snapshot, CLI, then eval. I chose a small rule-based parser over a hosted or local model so the app is reproducible and needs no keys or quotas. A model could interpret more varied wording but should propose filters, not decide whether a variant qualifies. Help uses exact section text rather than generating claims. Indexing only `current` articles keeps the old 14-day return policy out; the current policy says 10 days.
+- **Facade:** `ShoppingAssistant` gives both the CLI and eval one entry point for routing and answering messages.
+- **Repository:** `VariantRepository` owns persistence access. Embedded H2 gives a reproducible import without a separate database server. A startup snapshot removes repeated JPA reads without adding an index or a second matching implementation.
+- **Ordered pipeline:** `ProductQueryParser` uses named stages that consume recognized text and accumulate filters. Rules are easy to inspect and need no model provider; they cover less wording than a model would.
+- **Ranking strategy:** Composed Java `Comparator`s change ordering without changing eligibility. No separate strategy framework is needed.
+- **Builder:** Lombok's `@Builder` names the fields when constructing `CatalogOracle.Row`, avoiding positional arguments for similar fields in the eval.
 
-## Trade-offs
+## Trade-offs and limits
 
-I prefer a missed sale to a wrong size, price, or claim about stock. The trade-off I am least happy with is that sparse records disappear from some searches even if they might fit in reality. A missing decoration field cannot prove “not embroidered,” and a title with `W32` cannot prove an inseam. The eval's templates are useful for regression but are too orderly to tell us how often real shoppers see these failures.
-
-## Where it breaks
-
-Unseen shorthand, typos, Hinglish, and compound help requests can fail. Keyword routing can select a relevant help section without fully answering the question. I deliberately skipped multi-turn context, live inventory and order lookup, and a web UI. The app reads a snapshot loaded before any query runs; input changes require a restart. The snapshot list cannot be structurally changed, while its JPA rows remain mutable objects that this app only reads. There are no stock writes or shared shopper state, so search needs no custom locking. Checkout would need an atomic conditional update to avoid selling the last unit twice.
-
-Monitor wrong variant and price incidents first. Then track false no-matches, parser refusals, unsupported help requests, and citation errors. Review samples of real messages against both the expected catalog rows and the actual answer text.
-
-## Next two weeks
-
-1. Add human-written paraphrases and compound questions to the eval. Tag failures as parsing, catalog evidence, matching, or help routing so fixes target the right layer.
-2. Extend parsing and help retrieval against those failures. If adding model-based interpretation, keep matching and citation validation deterministic.
-3. Add optional follow-up context. Measure latency before changing the data store or adding infrastructure.
-
-## AI tool use
-
-I used Aki to inspect the catalog, implement the Java app and eval, and review edge cases. I rejected its initial suggestion to add Kubernetes and scaled deployment because the brief tests variant correctness, not infrastructure. A review also caught a parser rule that could read the `m` in “I'm” as size M; we changed normalization and added a regression test.
+The cost of requiring evidence is that a sparse record can be omitted even when the real item fits. That is the trade-off I am least happy with, but it is safer than promising the wrong size or price. Rule-based help keeps facts tied to exact sources, but paraphrases and compound questions can miss or get only a related section. Typos, Hinglish, multi-turn context, and live inventory are out of scope. Changed bundled data takes effect on the next launch with the updated bundle. The eval is mostly templated, so I would monitor wrong variants, incorrect prices or stock, and bad citations first, then false no-matches and parser refusals.
