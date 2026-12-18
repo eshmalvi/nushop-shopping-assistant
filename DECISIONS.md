@@ -43,7 +43,7 @@ Refusing an unknown word also turns away valid messages. Dropping the word inste
 - Typos and unknown words are refused on purpose. “navy shrit in L” and “do you sell shoes” get a request to clarify. The nearest known word can be the wrong filter, and I have no real typo data to test a corrector on.
 - Hinglish is skipped on purpose. “500ml doodh chahiye” gets a request to clarify.
 - A help question with two topics gets one section. A paraphrase with no known keyword, such as “can I send it back if I change my mind”, is not recognised as a help question.
-- A follow-up is read alone. “Then show white” lists white items in every category, with a note that earlier constraints were not applied.
+- A follow-up is read alone. “Then show white” forgets the size and price limit from the message before and lists every white item, with a note that earlier constraints were not applied.
 - Mood ranking is two rules. The wedding example puts an embroidered mini dress first.
 - The eval has 122 product queries, almost all from templates. Zero errors means the matching is consistent, not that real shoppers are understood.
 - Data is read at startup. A stock change needs a restart.
