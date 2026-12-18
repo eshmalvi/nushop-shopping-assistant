@@ -53,6 +53,42 @@ java -jar target/shopping-assistant-1.0.0.jar --eval
 
 The report lists failing cases separately. `mvn verify` also runs these checks as a regression test. **The blind spot is language coverage:** most queries come from a few templates, and the title convention is interpreted in both the app and the oracle. The zero-error results do not measure real shopper phrasing, subjective ranking, or all policy combinations.
 
+## Architecture
+
+```mermaid
+flowchart TB
+    subgraph startup[Startup data loading]
+        catalog["Bundled catalog.json"] --> loader["CatalogLoader"]
+        loader -->|VariantRepository| db[(In-memory H2)]
+        db -->|load in-stock rows once| snapshot["In-stock snapshot"]
+        articles["Bundled help Markdown"] --> helpLoader["HelpArticleLoader"]
+        helpLoader -->|current articles only| sections["HelpSection list"]
+    end
+
+    subgraph handling[Message handling]
+        cli["AssistantCommand"] --> assistant["ShoppingAssistant"]
+        assistant -->|help intent| help["HelpService"]
+        assistant -->|product request| parser["ProductQueryParser"]
+        assistant -->|missing input or product reference| clarify["Clarification"]
+        parser -->|unsupported or ambiguous request| clarify
+        parser -->|supported ProductQuery| search["ProductSearchService"]
+        search --> products["Ranked variants or explicit no-match"]
+        help --> policy["Cited policy text or abstention"]
+    end
+
+    subgraph evaluation[Evaluation]
+        oracle["CatalogOracle"] -->|raw variant rows| runner["EvaluationRunner"]
+        runner --> metrics["Regression metrics"]
+    end
+
+    snapshot --> search
+    sections --> help
+    catalog -->|independent JSON read| oracle
+    runner -->|test messages| assistant
+```
+
+Notes on the diagram are in [README-ARCHITECTURE.md](README-ARCHITECTURE.md).
+
 ## Code layout
 
 - `ShoppingAssistantApplication` starts Spring Boot. `ShoppingAssistant` routes each message.
@@ -78,4 +114,4 @@ This is a process-local catalog snapshot, not live inventory. Restart the app to
 - Wedding and “not too flashy” change the ranking, not what qualifies. “Cheapest” sorts the results rather than imposing a price limit. The CLI prints all qualifying variants and never reserves stock.
 - Help is rule-based and can miss paraphrases or return a related section for a compound question. Sectionless articles link to the article. Citation URLs come from the supplied synthetic documentation; they have not been verified as live pages.
 
-See [DECISIONS.md](DECISIONS.md) for requirements, data model, and design choices, and [README-ARCHITECTURE.md](README-ARCHITECTURE.md) for the overall diagram. Keep the assignment private if you share it for review.
+See [DECISIONS.md](DECISIONS.md) for requirements, data model, and design choices. Keep the assignment private if you share it for review.
