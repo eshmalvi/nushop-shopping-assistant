@@ -1,6 +1,6 @@
-package com.nushop.assistant;
+package com.nushop.assistant.help;
 
-public class HelpSection {
+class HelpSection {
     String articleId;
     String title;
     String section;

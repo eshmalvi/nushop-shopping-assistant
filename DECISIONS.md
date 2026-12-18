@@ -13,7 +13,7 @@ The first six examples illustrate the boundary. Navy shirt needs color, size, an
 
 1. `CatalogLoader` imports the supplied JSON into H2 at startup. It does not edit the input.
 2. `ShoppingAssistant` routes the message. `ProductQueryParser` turns product wording into filters and preferences. `ProductSearchService` reads in-stock rows, checks every filter on the same row, then sorts the matches. The CLI shows the actual SKU, price, and stock.
-3. For help questions, `HelpService` reads current Markdown articles, selects sections with rules, and returns their text with citations. It does not have order or refund status. `--eval` calls the same assistant and compares the result with a scan of the raw JSON or a hand-checked policy case.
+3. For help questions, `HelpArticleLoader` reads current Markdown articles. `HelpService` selects sections with rules and returns their text with citations. It does not have order or refund status. `--eval` calls the same assistant and compares the result with a scan of the raw JSON or a hand-checked policy case.
 
 ## Why these pieces
 

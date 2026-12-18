@@ -1,4 +1,4 @@
-package com.nushop.assistant;
+package com.nushop.assistant.product;
 
 import java.util.List;
 import org.springframework.data.jpa.repository.JpaRepository;

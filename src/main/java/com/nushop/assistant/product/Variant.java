@@ -1,4 +1,4 @@
-package com.nushop.assistant;
+package com.nushop.assistant.product;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.GeneratedValue;
@@ -31,5 +31,41 @@ public class Variant {
     int stock;
 
     protected Variant() {
+    }
+
+    public String getProductId() {
+        return productId;
+    }
+
+    public String getSku() {
+        return sku;
+    }
+
+    public String getTitle() {
+        return title;
+    }
+
+    public String getColor() {
+        return color;
+    }
+
+    public String getSize() {
+        return size;
+    }
+
+    public Integer getWaist() {
+        return waist;
+    }
+
+    public Integer getInseam() {
+        return inseam;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public int getStock() {
+        return stock;
     }
 }

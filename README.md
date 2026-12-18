@@ -53,6 +53,16 @@ java -jar target/shopping-assistant-1.0.0.jar --eval
 
 The report lists failing cases separately. `mvn verify` also runs these checks as a regression test. **The blind spot is language coverage:** most queries come from a few templates, and the title convention is interpreted in both the app and the oracle. The zero-error results do not measure real shopper phrasing, subjective ranking, or all policy combinations.
 
+## Code layout
+
+- `ShoppingAssistantApplication` starts Spring Boot. `ShoppingAssistant` routes each message.
+- `cli` reads command-line arguments.
+- `product` loads the catalog, parses product requests, and filters in-stock variants.
+- `help` loads current help articles and answers policy questions with citations.
+- `evaluation` checks the assistant against the catalog and policy examples.
+
+The tests follow the same feature packages under `src/test/java`.
+
 ## Known limits
 
 - Search handles a small English vocabulary. Unrecognized constraints get a clarification instead of being dropped. Typos, Hinglish, and multi-turn context are out of scope. “Is this available in XL?” asks which product the shopper means.

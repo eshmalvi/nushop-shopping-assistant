@@ -1,5 +1,6 @@
-package com.nushop.assistant;
+package com.nushop.assistant.cli;
 
+import com.nushop.assistant.ShoppingAssistant;
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -12,10 +13,10 @@ import org.springframework.stereotype.Component;
 
 @Component
 @Order(2)
-public class ProductCommand implements ApplicationRunner {
+public class AssistantCommand implements ApplicationRunner {
     private final ShoppingAssistant assistant;
 
-    public ProductCommand(ShoppingAssistant assistant) {
+    public AssistantCommand(ShoppingAssistant assistant) {
         this.assistant = assistant;
     }
 

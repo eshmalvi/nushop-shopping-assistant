@@ -1,5 +1,10 @@
 package com.nushop.assistant;
 
+import com.nushop.assistant.help.HelpService;
+import com.nushop.assistant.product.ProductQuery;
+import com.nushop.assistant.product.ProductQueryParser;
+import com.nushop.assistant.product.ProductSearchService;
+import com.nushop.assistant.product.Variant;
 import java.util.List;
 import java.util.Locale;
 import org.springframework.stereotype.Service;
@@ -28,10 +33,10 @@ public class ShoppingAssistant {
         } catch (NumberFormatException e) {
             return "I cannot read that number. Please clarify.";
         }
-        if (query.unsupported != null) {
-            return "I cannot reliably interpret: " + query.unsupported + ". Please clarify.";
+        if (query.getUnsupported() != null) {
+            return "I cannot reliably interpret: " + query.getUnsupported() + ". Please clarify.";
         }
-        if (query.filters().isEmpty() && query.preferences().isEmpty()) {
+        if (query.getFilters().isEmpty() && query.getPreferences().isEmpty()) {
             return "Please tell me what kind of clothing you are looking for.";
         }
         List<Variant> matches = productSearch.search(query);
@@ -43,7 +48,7 @@ public class ShoppingAssistant {
         return answer.toString().trim();
     }
 
-    String explain(String message) {
+    public String explain(String message) {
         if (message == null || message.isBlank()) return "Intent: clarification (empty message)";
         if (help.handles(message)) return "Intent: help";
         if (needsProductReference(message)) return "Intent: clarification (which product?)";
@@ -53,12 +58,12 @@ public class ShoppingAssistant {
         } catch (NumberFormatException e) {
             return "Intent: clarification (unreadable number)";
         }
-        List<String> filters = query.filters();
-        List<String> preferences = query.preferences();
-        String intent = query.unsupported != null || (filters.isEmpty() && preferences.isEmpty())
+        List<String> filters = query.getFilters();
+        List<String> preferences = query.getPreferences();
+        String intent = query.getUnsupported() != null || (filters.isEmpty() && preferences.isEmpty())
                 ? "clarification" : "product search";
         String explanation = "Intent: " + intent + "\nFilters: " + filters + "\nPreferences: " + preferences;
-        if (query.unsupported != null) explanation += "\nUnrecognized: " + query.unsupported;
+        if (query.getUnsupported() != null) explanation += "\nUnrecognized: " + query.getUnsupported();
         return explanation;
     }
 
@@ -68,11 +73,11 @@ public class ShoppingAssistant {
     }
 
     private void appendVariant(StringBuilder answer, Variant variant) {
-        answer.append(variant.productId).append(" | ").append(variant.sku).append(" | ").append(variant.title);
-        if (variant.color != null) answer.append(" | color=").append(variant.color);
-        if (variant.size != null) answer.append(" | size=").append(variant.size);
-        if (variant.waist != null) answer.append(" | waist=").append(variant.waist);
-        if (variant.inseam != null) answer.append(" | inseam=").append(variant.inseam);
-        answer.append(" | Rs ").append(variant.price).append(" | stock=").append(variant.stock).append('\n');
+        answer.append(variant.getProductId()).append(" | ").append(variant.getSku()).append(" | ").append(variant.getTitle());
+        if (variant.getColor() != null) answer.append(" | color=").append(variant.getColor());
+        if (variant.getSize() != null) answer.append(" | size=").append(variant.getSize());
+        if (variant.getWaist() != null) answer.append(" | waist=").append(variant.getWaist());
+        if (variant.getInseam() != null) answer.append(" | inseam=").append(variant.getInseam());
+        answer.append(" | Rs ").append(variant.getPrice()).append(" | stock=").append(variant.getStock()).append('\n');
     }
 }

@@ -1,4 +1,4 @@
-package com.nushop.assistant;
+package com.nushop.assistant.product;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -25,7 +25,7 @@ public class ProductQuery {
     boolean understatedPreference;
     String unsupported;
 
-    List<String> filters() {
+    public List<String> getFilters() {
         List<String> filters = new ArrayList<>();
         add(filters, "category", category);
         add(filters, "color", color);
@@ -44,12 +44,16 @@ public class ProductQuery {
         return filters;
     }
 
-    List<String> preferences() {
+    public List<String> getPreferences() {
         List<String> preferences = new ArrayList<>();
         if (cheapest) preferences.add("lower price first");
         if (weddingPreference) preferences.add("wedding or festive");
         if (understatedPreference) preferences.add("not too flashy");
         return preferences;
+    }
+
+    public String getUnsupported() {
+        return unsupported;
     }
 
     private void add(List<String> filters, String name, Object value) {

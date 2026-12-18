@@ -1,7 +1,8 @@
-package com.nushop.assistant;
+package com.nushop.assistant.help;
 
 import static org.junit.jupiter.api.Assertions.*;
 
+import com.nushop.assistant.ShoppingAssistant;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

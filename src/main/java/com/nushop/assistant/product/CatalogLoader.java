@@ -1,4 +1,4 @@
-package com.nushop.assistant;
+package com.nushop.assistant.product;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;

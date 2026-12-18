@@ -1,4 +1,4 @@
-package com.nushop.assistant;
+package com.nushop.assistant.evaluation;
 
 import static org.junit.jupiter.api.Assertions.assertTrue;
 

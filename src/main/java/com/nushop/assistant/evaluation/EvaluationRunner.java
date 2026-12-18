@@ -1,6 +1,7 @@
-package com.nushop.assistant;
+package com.nushop.assistant.evaluation;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.nushop.assistant.ShoppingAssistant;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashSet;
