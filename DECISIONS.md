@@ -60,4 +60,4 @@ I cut follow-up memory because a wrong carry-over rule quietly keeps or drops a 
 
 ## AI tool use
 
-I used Aki, an AI coding agent, to inspect the catalog, implement the Java app and the eval, and review edge cases. I rejected its first suggestion to add Kubernetes and scaled deployment, because the brief tests variant correctness and asks not to build for scale. A review also caught a parser rule that read the `m` in “I'm” as size M. We changed the text normalization and added a regression test.
+I used an AI coding agent to inspect the catalog, implement the Java app and the eval, and review edge cases. I rejected its first suggestion to add Kubernetes and scaled deployment, because the brief tests variant correctness and asks not to build for scale. A review also caught a parser rule that read the `m` in “I'm” as size M. We changed the text normalization and added a regression test.
