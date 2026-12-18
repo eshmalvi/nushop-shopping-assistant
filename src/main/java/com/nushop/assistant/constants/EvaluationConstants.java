@@ -26,6 +26,7 @@ public final class EvaluationConstants {
 
     public static final Pattern PURCHASE_FACTS = Pattern.compile(" \\| Rs (\\d+) \\| stock=(\\d+)$");
     public static final String PRODUCT_FIELD_SEPARATOR_REGEX = " \\| ";
+    public static final String UNDERSTOOD_PREFIX = "Understood:";
     public static final String NO_MATCH_PREFIX = "No in-stock";
     public static final String CANNOT_PREFIX = "I cannot";
     public static final String PLEASE_PREFIX = "Please";

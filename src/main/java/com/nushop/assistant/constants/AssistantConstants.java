@@ -17,12 +17,21 @@ public final class AssistantConstants {
     public static final String MESSAGE_OPTION = "message";
     public static final String PARSE_OPTION = "parse";
     public static final String EVAL_OPTION = "eval";
+    public static final String ALL_OPTION = "all";
+    public static final int MAX_SHOWN_VARIANTS = 5;
+    public static final int ALL_VARIANTS = Integer.MAX_VALUE;
 
     public static final String UNSUPPORTED_QUERY_FORMAT = "I cannot reliably interpret: %s. Please clarify.";
     public static final String CLARIFICATION_INTENT = "clarification";
     public static final String PRODUCT_SEARCH_INTENT = "product search";
     public static final String EXPLANATION_FORMAT = "Intent: %s\nFilters: %s\nPreferences: %s";
     public static final String UNRECOGNIZED_FORMAT = "\nUnrecognized: %s";
+    public static final String UNDERSTOOD_FORMAT = "Understood: filters %s, preferences %s\n";
+    public static final String SHOWING_FORMAT = "Showing %s of %s matching in-stock variants. "
+            + "Add a category, colour, size or price limit to narrow the list.";
+    public static final String FOLLOW_UP_NOTE = "Note: I read one message at a time, so constraints from earlier messages are not applied.";
+    public static final Pattern CHAIN_MARKER_PATTERN = Pattern.compile("^\\s*chain:\\s*", Pattern.CASE_INSENSITIVE);
+    public static final Pattern FOLLOW_UP_PATTERN = Pattern.compile("\\s*(?:chain:|(?:then|actually|instead|also|and|what about|how about)\\b).*");
     public static final Pattern PRODUCT_PRONOUN_PATTERN = Pattern.compile(".*\\b(?:this|that|it)\\b.*");
     public static final Pattern AVAILABILITY_PATTERN = Pattern.compile(".*\\b(?:available|in stock)\\b.*");
     public static final String FIELD_SEPARATOR = " | ";

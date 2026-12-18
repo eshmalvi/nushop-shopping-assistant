@@ -1,13 +1,18 @@
 package com.nushop.assistant.product;
 
+import static com.nushop.assistant.constants.AssistantConstants.ALL_VARIANTS;
 import static com.nushop.assistant.constants.AssistantTestConstants.COTTON_KURTA_QUERY;
 import static com.nushop.assistant.constants.AssistantTestConstants.FREE_DELIVERY_QUERY;
 import static com.nushop.assistant.constants.AssistantTestConstants.LEGACY_KURTA_SKU;
 import static com.nushop.assistant.constants.AssistantTestConstants.NAVY_SHIRT_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.AMBIGUOUS_PRODUCT_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.CAPPED_TROUSERS_TOTAL;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.CATALOG_NAVY_COLOR;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.CHAIN_FOLLOW_UP_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.CHEAPEST_FORMAL_TROUSERS_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.CHEAPEST_FORMAL_TROUSER_SKU;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.CHEAPEST_TROUSERS_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.CHEAPEST_TROUSERS_UNDERSTOOD;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.COMPACT_TROUSER_SIZE_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.CONFLICTING_PRICE_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.CONFLICTING_WAIST_QUERY;
@@ -17,7 +22,9 @@ import static com.nushop.assistant.constants.ProductSearchTestConstants.EMBROIDE
 import static com.nushop.assistant.constants.ProductSearchTestConstants.EVERYDAY_WORDING_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.EXCLUDED_EMBROIDERY_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.EXCLUSIVE_PRICE_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.FOLLOW_UP_NOTE;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.FORMAL_OCCASION;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.GREETING;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.HELP_INTENT;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.INCLUSIVE_PRICE_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.LARGE_SIZE;
@@ -32,6 +39,7 @@ import static com.nushop.assistant.constants.ProductSearchTestConstants.PRINTED_
 import static com.nushop.assistant.constants.ProductSearchTestConstants.PRODUCT_REFERENCE_PROMPT;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.PRODUCT_SEARCH_INTENT;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.REPEATED_SKU;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.REQUEST_PROMPT;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.SEQUIN_DECORATION;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.SEQUIN_DRESS_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.SLIM_FIT;
@@ -39,6 +47,7 @@ import static com.nushop.assistant.constants.ProductSearchTestConstants.SLIM_STR
 import static com.nushop.assistant.constants.ProductSearchTestConstants.STRAIGHT_KURTA_QUERY;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.STRIPED_PATTERN;
 import static com.nushop.assistant.constants.ProductSearchTestConstants.UNKNOWN_BUTTON_REQUIREMENT_QUERY;
+import static com.nushop.assistant.constants.ProductSearchTestConstants.WHITE_ONLY_UNDERSTOOD;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
@@ -180,6 +189,33 @@ class ProductSearchTest {
         assertTrue(parsed.contains(PRICE_FILTER));
         assertEquals(HELP_INTENT, assistant.explain(FREE_DELIVERY_QUERY));
         assertTrue(assistant.answer(AMBIGUOUS_PRODUCT_QUERY).startsWith(PRODUCT_REFERENCE_PROMPT));
+    }
+
+    @Test
+    void repliesStateWhatWasUnderstoodAndCapTheListWithoutHidingTheTotal() {
+        List<String> capped = assistant.answer(CHEAPEST_TROUSERS_QUERY).lines().toList();
+        List<String> all = assistant.answer(CHEAPEST_TROUSERS_QUERY, ALL_VARIANTS).lines().toList();
+
+        assertEquals(CHEAPEST_TROUSERS_UNDERSTOOD, capped.get(0));
+        assertEquals(7, capped.size());
+        assertEquals(all.subList(0, 6), capped.subList(0, 6));
+        assertTrue(capped.get(6).startsWith(CAPPED_TROUSERS_TOTAL));
+        assertEquals(116, all.size());
+    }
+
+    @Test
+    void marksFollowUpsBecauseEarlierConstraintsAreNotKept() {
+        List<String> reply = assistant.answer(CHAIN_FOLLOW_UP_QUERY).lines().toList();
+
+        assertEquals(WHITE_ONLY_UNDERSTOOD, reply.get(0));
+        assertEquals(FOLLOW_UP_NOTE, reply.get(1));
+        assertTrue(assistant.explain(CHAIN_FOLLOW_UP_QUERY).endsWith(FOLLOW_UP_NOTE));
+        assertFalse(assistant.answer(CHEAPEST_TROUSERS_QUERY).contains(FOLLOW_UP_NOTE));
+    }
+
+    @Test
+    void greetingsGetAPromptInsteadOfProducts() {
+        assertTrue(assistant.answer(GREETING).startsWith(REQUEST_PROMPT));
     }
 
     @Test

@@ -36,6 +36,14 @@ public final class ProductSearchTestConstants {
     public static final String UNKNOWN_BUTTON_REQUIREMENT_QUERY = "blue shirt with gold buttons";
     public static final String EXCLUDED_EMBROIDERY_QUERY = "kurta but not embroidered";
     public static final String EMBROIDERED_DECORATION = "embroidered";
+    public static final String CHEAPEST_TROUSERS_QUERY = "cheapest trousers";
+    public static final String CHEAPEST_TROUSERS_UNDERSTOOD = "Understood: filters [category=trousers], preferences [lower price first]";
+    public static final String CAPPED_TROUSERS_TOTAL = "Showing 5 of 115 matching in-stock variants.";
+    public static final String CHAIN_FOLLOW_UP_QUERY = "chain: then show white";
+    public static final String WHITE_ONLY_UNDERSTOOD = "Understood: filters [color=white], preferences []";
+    public static final String FOLLOW_UP_NOTE = "Note: I read one message at a time, so constraints from earlier messages are not applied.";
+    public static final String GREETING = "hi";
+    public static final String REQUEST_PROMPT = "Please tell me what you are looking for";
 
     private ProductSearchTestConstants() {
     }

@@ -1,5 +1,6 @@
 package com.nushop.assistant.evaluation;
 
+import static com.nushop.assistant.constants.AssistantConstants.ALL_VARIANTS;
 import static com.nushop.assistant.constants.AssistantConstants.EVAL_OPTION;
 import static com.nushop.assistant.constants.CatalogOracleConstants.COTTON;
 import static com.nushop.assistant.constants.CatalogOracleConstants.DRESS;
@@ -43,6 +44,7 @@ import static com.nushop.assistant.constants.EvaluationConstants.SHIRT_COLORS;
 import static com.nushop.assistant.constants.EvaluationConstants.SHIRT_SIZES;
 import static com.nushop.assistant.constants.EvaluationConstants.SUPPORTED_HELP_CASES;
 import static com.nushop.assistant.constants.EvaluationConstants.TROUSER_RANGE_QUERY_FORMAT;
+import static com.nushop.assistant.constants.EvaluationConstants.UNDERSTOOD_PREFIX;
 import static com.nushop.assistant.constants.EvaluationConstants.UNKNOWN_HELP_PREFIX;
 import static com.nushop.assistant.constants.EvaluationConstants.UNSUPPORTED_HELP_QUERIES;
 import static com.nushop.assistant.constants.EvaluationConstants.WAIST_SIZES;
@@ -138,12 +140,14 @@ public class EvaluationRunner implements ApplicationRunner {
         int factErrors = 0;
         boolean orderError = false;
         int lastPrice = -1;
-        String answer = assistant.answer(test.message());
-        boolean noMatch = answer.startsWith(NO_MATCH_PREFIX);
-        boolean refusal = answer.startsWith(CANNOT_PREFIX) || answer.startsWith(PLEASE_PREFIX)
-                || answer.startsWith(PRODUCT_REFERENCE_PREFIX);
+        List<String> lines = new ArrayList<>(assistant.answer(test.message(), ALL_VARIANTS).lines().toList());
+        if (!lines.isEmpty() && lines.get(0).startsWith(UNDERSTOOD_PREFIX)) lines.remove(0);
+        String firstLine = lines.isEmpty() ? EMPTY_TEXT : lines.get(0);
+        boolean noMatch = firstLine.startsWith(NO_MATCH_PREFIX);
+        boolean refusal = firstLine.startsWith(CANNOT_PREFIX) || firstLine.startsWith(PLEASE_PREFIX)
+                || firstLine.startsWith(PRODUCT_REFERENCE_PREFIX);
         if (!noMatch && !refusal) {
-            for (String line : answer.lines().toList()) {
+            for (String line : lines) {
                 String[] fields = line.split(PRODUCT_FIELD_SEPARATOR_REGEX, 3);
                 if (fields.length < 3) {
                     factErrors++;

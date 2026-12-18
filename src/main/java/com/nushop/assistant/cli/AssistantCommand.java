@@ -1,6 +1,9 @@
 package com.nushop.assistant.cli;
 
+import static com.nushop.assistant.constants.AssistantConstants.ALL_OPTION;
+import static com.nushop.assistant.constants.AssistantConstants.ALL_VARIANTS;
 import static com.nushop.assistant.constants.AssistantConstants.INVALID_CLI_MESSAGE;
+import static com.nushop.assistant.constants.AssistantConstants.MAX_SHOWN_VARIANTS;
 import static com.nushop.assistant.constants.AssistantConstants.MESSAGE_OPTION;
 import static com.nushop.assistant.constants.AssistantConstants.PARSE_OPTION;
 
@@ -37,6 +40,7 @@ public class AssistantCommand implements ApplicationRunner {
             return;
         }
         String message = messages.get(0);
-        System.out.println(parseOnly ? assistant.explain(message) : assistant.answer(message));
+        int limit = args.containsOption(ALL_OPTION) ? ALL_VARIANTS : MAX_SHOWN_VARIANTS;
+        System.out.println(parseOnly ? assistant.explain(message) : assistant.answer(message, limit));
     }
 }
